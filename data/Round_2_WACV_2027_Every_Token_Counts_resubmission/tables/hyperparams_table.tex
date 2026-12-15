@@ -1,0 +1,35 @@
+\begin{table*}[ht]
+\centering
+\caption{
+\label{tab:hyperparams}
+The different hyperparameters we used to train \approach~with different Video-LLM backbones.
+IV2.5 refers to InternVideo2.5, and VC-F refers to VideoChat-Flash. 
+Unless otherwise specified, the settings are the same as the original implementations~\cite{internvideo, videochatflash}. For CountLLM~\cite{countllm}, we have tried to follow the settings mentioned in the paper, with changes specified in \cref{sec:supple-countllm-changes}.
+}
+\small
+\begin{tabular}{@{}lccc@{}}
+\toprule
+\textbf{Hyperparameter} & \textbf{IV2.5} & \textbf{VC-F} & \textbf{CountLLM} \\ \midrule
+Fine-tuning Method & Full fine-tuning & Full fine-tuning & LoRA \\
+Batch Size & 16 & 8 & 16 \\
+Learning Rate (LLM) & $1 \times 10^{-5}$ & $1 \times 10^{-5}$ & $1 \times 10^{-5}$ \\
+Learning Rate (ViT) & $2 \times 10^{-6}$ & $2 \times 10^{-6}$ & $2 \times 10^{-6}$ \\
+Learning Rate (Connector) & $1 \times 10^{-5}$ & $1 \times 10^{-5}$ & $1 \times 10^{-5}$ \\
+Learning Rate ($R$ \& $G$) & $1 \times 10^{-4}$ & $5 \times 10^{-4}$ & $1 \times 10^{-4}$ \\
+Weight Decay & 0 & 0 & 0 \\
+Warmup Ratio & 0.03 & 0.03 & 0.03 \\
+LR Scheduler & Cosine & Cosine & Cosine \\
+Number of Frames & 128 & 128 & 128 \\
+Precision & BF16 & BF16 & BF16 \\
+Number of Epochs & 1.0 & 1.0 & 1.0 \\
+Video Start/End Tokens & No & No & No \\ \midrule
+\textit{Model-Specific settings} & & & \\
+mm\_patch\_merge\_type & - & spatial\_nopad & - \\
+image\_aspect\_ratio & - & anyres\_nopad & - \\
+LoRA Target Modules & - & - & $W_q, W_k, W_v$ \\
+LoRA Rank ($r$) & - & - & 16 \\
+Num Periodicity Queries & - & - & 256 \\
+Periodicity Transformer Depth & - & - & 12 \\ \bottomrule
+\end{tabular}
+
+\end{table*}

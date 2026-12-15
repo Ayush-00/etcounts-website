@@ -1,0 +1,145 @@
+\section{Introduction}
+\label{sec:intro}
+%\vspace{-2mm}
+%\AG{TODO: Do one read-through of the paper on Sat. If enough, then good. finish it. Sunday is for Supple. If not, push supple to next week.}
+
+% \AG{Make the motivation strong - use some examples from midterm presentation}
+
+% \AG{Our goal is not to introduce a counting method (like regression models/countllm. Our goal is to improve counting abilities of existing Video-LLMs while maintaining conversational nature. That is why we propose model-agnostic approach, and eval on natural looking videos of videomme.} 
+
+% \AG{Ensure you have mention of motivation experiments in intro. Details in experiments section}
+
+
+
+% Video-LLMs are powerful tools for video understanding.
+% They can recognize actions/objects, and reason about them. 
+% Broad spectrum of abilities makes them suitable for a lot of video tasks.
+
+
+% Counting is important. In itself, as well as part of reasoning for other questions. 
+% Eg. Dinner table scene, Q: Are enough plates set out for everyone? Counting is a sub-task, and comparing the two numbers is another task. 
+
+
+% For counting, highly performant regression based models exist. Cite examples like repcount, transrac. 
+% Problem - they work only for specialized tasks or specific domain of videos - eg. Repetitive Action Counting, Pedestrain counting etc. They lack generalizability. 
+% Further, more importantly, they lack reasoning ability.
+% They can not answer questions like the dinner table example above, since they can not reason. 
+% Video-LLMs offer a potential alternative, but as our experiments show, they are not very good at counting.
+
+% We investigate potential reasons why Video-LLMs not good. 
+% identify the token merging and lack of counting data as candidates.
+% Counting data is already less, and the data which is there (RAC) is too specialized with short clips of a single action. Suitable for sensitive regression models, not suitable to evaluate reasoning Video-LLMs. 
+% Further, token-merging operations designed to enable Video-LLMs to handle long videos can lead to loss of fine-grained info necessary for counting.
+% Simply fine tuning and introducing counting specific changes can potentially lead to performance drops. 
+
+
+
+% To solve these problems, 
+% We create a new query-based counting dataset suitable for reasoning-based counting tasks rather than simple object or action counting. 
+% We prevent information loss due to token merging through a token self-similarity framework, to improve counting performance. Inspired by some existing work on counting (repcount).
+% We inject the SSM knowledge into the visual tokens through a non-invasive residual correction mechanism, to preserve performance on other tasks.
+
+
+% Contributions:
+% 1. Propose a new dataset with a new query-conditioned counting task, more suitable for reasoning-enabled Video-LLMs.
+% 2. Propose a model-agnostic approach to enhance counting abilities of any VLM
+% 3. Introduce a way to insert counting information without reducing performance on other tasks. Residual correction!
+% 4. Extensive experiments on popular benchmarks demonstrate the validity of our approach.
+
+
+
+
+
+Video Large Language Models (Video-LLMs) have emerged as powerful and versatile tools for video understanding. Their ability to process and interpret visual information with natural language allows them to perform a wide array of tasks.
+Among the fundamental skills required for comprehensive video understanding, counting is of critical importance. The ability to count objects or action repetitions serves not only as a standalone task but also as an essential sub-component for higher-level reasoning. For instance, consider a scene at a dinner table. To answer the question, "\texttt{Are enough plates set out for everyone?}", a model must first count the number of people and the number of plates, and then reason about these two quantities to arrive at a conclusion.
+
+%\AG{Can a motivating example be the same as the teaser figure? Redefine teaser figure completely in this case.}
+For the specific task of counting, highly performant regression-based models~\cite{transrac, ovr, pedestrian-count, ped-count2} exist. However, these models are typically designed for specialized counting tasks, such as repetitive action counting (RAC)~\cite{repnet, transrac} or pedestrian counting~\cite{pedestrian-count, ped-count2} which can not work in diverse scenarios. 
+Some methods are designed to handle open-world videos~\cite{grad_curl_repeat, siandso, live_repetition}, but they mostly work on short clips of a few seconds and also lack the capacity for general video reasoning.
+%Second, they lack the capacity for reasoning. 
+They can provide a numeric answer, but they cannot use that number to answer complex, multi-step questions, like the dinner table example. 
+While Video-LLMs offer a potential alternative with their reasoning abilities, detailed analysis shown in \cref{tab:task-wise-videomme} reveals they still perform poorly on counting tasks.
+Thus, there is a need to improve Video-LLMs' counting abilities.
+
+Simple finetuning of Video-LLMs on the aforementioned counting datasets like~\cite{transrac} improves counting performance as shown in~\cref{sec:dataset}. However, this leads to a drop in their general video reasoning abilities. 
+For example, on a general VQA benchmark like Video-MME~\cite{videomme}, the performance drops from 62.7\% to 54.2\% after this counting-specific finetuning.
+This is the classic forgetting problem~\cite{forgetting1, forgetting2}. 
+Thus, it is important to improve counting while maintaining general video understanding capabilities.
+
+
+To process long videos, many Video-LLMs employ some form of token merging/reduction to compress visual information into fewer tokens. 
+While this works well in preserving the overall semantics of the video, we show that this may reduce the model's effectiveness on fine-grained tasks like counting.
+For example, for some shorter videos, simply reducing token merging can improve counting performance from 22\% to 31\% without any retraining (see \cref{sec:ablations}).
+However, removing token reduction completely is not practical for longer videos due to context length limitations of the LLM.
+Thus, a token-merging method that can prevent this information loss is needed. 
+
+To address these issues, we develop a self-similarity based framework to preserve the fine-grained information lost in token reduction. 
+To ensure that general reasoning abilities are not compromised, we introduce a dynamic residual correction mechanism to safely inject self-similarity information into the model.
+We train and evaluate our models on the challenging task of query-based counting on new and existing benchmarks to demonstrate that this approach works with multiple Video-LLM frameworks.
+%\vspace{3mm}
+To summarize, our primary contributions are as follows:
+
+\begin{itemize}
+    \item Identifying token reduction as a potential bottleneck, we develop a \textbf{self-similarity based framework} to improve counting in Video LLMs.
+
+    \item We introduce a \textbf{dynamic residual correction }mechanism to inject counting information without disrupting general video reasoning abilities of the model.
+
+    % \item We propose a novel query-conditioned counting task and a corresponding dataset \textbf{\dataset}~that is more suitable for evaluating counting in reasoning-enabled Video-LLMs.
+    
+    \item To validate the method, we evaluate on a new \textbf{`query-based'} counting task on a newly curated dataset~\dataset, which we plan to make publicly available, along with extensive evaluations on general benchmarks like Video-MME and MVBench.
+\end{itemize}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

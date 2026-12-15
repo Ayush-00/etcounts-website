@@ -1,0 +1,65 @@
+\section{Background and Related Work}
+\label{sec:rel-works}
+
+%\AG{Refine}
+
+\textbf{Video LLMs.}
+These are a class of multimodal models~\cite{multimodal1, multimodal2, videollama2} that can process videos and text. 
+Video-LLMs typically consist of a vision encoder, a connector, and a language decoder. 
+The vision encoder is usually a CLIP encoder~\cite{clip}, and the decoder is typically an LLM~\cite{internlm2, llama, multimodal2}. 
+The connector is a small module which maps visual tokens to the text domain.
+Inheriting from the strong reasoning abilities of LLMs~\cite{reasoning-llm1, reasoning-llm2}, Video-LLMs are also able to reason about the contents of the video.
+However, they still struggle with fine-grained tasks like counting.
+
+\textbf{Token Reduction.}
+To process longer videos, Video-LLMs typically utilize some form of token merging or reduction~\cite{internvideo, videochatflash, chatunivi, videollama, countllm} to handle compute and context length limitations of the LLM.
+There is a large diversity in the specific techniques used to achieve this; ~\cite{chatunivi} uses a DPC-KNN based approach, while \cite{internvideo} uses spatio-temporal similarity based merging. \cite{videollama} uses a Q-Former to aggregate tokens, while \cite{countllm} uses a periodicity transformer to achieve the same task. \cite{videochatflash} uses a hierarchical compression (HiCo) technique based on nearest neighbors to reduce the number of tokens.
+However, all of these different techniques have the same goal - to reduce the number of visual tokens. This preserves the general understanding of the video content, but can potentially lead to a loss of fine-grained information necessary for counting. 
+%\AG{Talk about different connectors here.}
+
+
+
+% tasks - pedestrian and video counting.
+
+% Traditional RAC works
+% Specialized repetitive videos, single action
+% regression models work well.
+% Video-LLMs are also being specialized for RAC - CountLLM.
+
+% Counting involving reasoning is still under explored, especially with Video-LLMs we can target this problem. 
+
+\textbf{Video counting.}
+The counting problem in videos has been explored in different contexts, such as crowd counting~\cite{pedestrian-count, ped-count2, ped-count3}, vehicle counting~\cite{vehicle-count1, vehicle-count2}, and Repetitive Action Counting (RAC)~\cite{transrac, ovr, repnet, ESCounts}.
+Most of these tasks refer to counting special types of objects (vehicles or pedestrians) in the scene. 
+RAC aims to count general actions over time, but current datasets only focus on counting repetitions of a single action in a short clip~\cite{repnet, transrac, ovr, grad_curl_repeat}.
+For the RAC task, regression based models are able to perform very well~\cite{repnet_clarification, ESCounts, transrac}. 
+Video-LLMs have also been specialized for the single-action counting task~\cite{countllm}.
+% However, these are very specialized domains containing highly specific objects or actions, and general video counting still seems under explored.
+However, most of these works focus on developing a counting specific solution, rather than improve the counting abilities of reasoning models like Video-LLMs.
+% Most existing work seems focused on developing a counting-specific solution for a specific domain rather than improving the counting abilities of existing general-purpose Video-LLMs.
+
+
+% \textbf{Residual correction.}
+% The idea of residual learning, originally proposed in~\cite{resnet}, involves introducing new information into a feature by simple vector addition.
+% This was originally used to enable the training of deeper networks without vanishing gradients, but has been since adapted for different tasks.
+% Residual Transfer Networks (RTNs)~\cite{RTNs} model domain adaptation as a residual learning task, where the source and target features differ by a residual.
+% Deep Residual Correction Networks~\cite{residual_correction2} build on this idea by introducing additional components for identifying the most relevant source classes by learning a residual between source and target. 
+% \cite{rg-gait} use residual correction to correct for occlusions in gait recognition, and~\cite{mri-error-correction} use similar ideas for correcting errors in MRIs.
+% Residual correction has become a way of adapting to a (potentially corrupted) target domain while retaining original performance.
+
+\begin{figure*}
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/framework_highlighted.png}
+    % Use \protect before \footnotemark
+    \caption{Overview of our method. 
+    Regular token merging/reduction reduces the number of tokens, but loses fine-grained information. Thus, we compute self-similarity matrices (SSMs) before token reduction, and re-inject this into the tokens through $\tau$. This makes the tokens aware of counting relevant repetition information, improving performance.\protect\footnotemark}
+    \label{fig:framework}
+    \vspace{-3mm}
+\end{figure*}
+
+
+
+We propose \approach, a framework for improving the counting abilities of Video-LLMs by capturing the information lost during token reduction.
+We aim to improve the counting performance of these models on complex videos with multiple actions, without disrupting their general video reasoning abilities.
+
+%it into the model in a non-disruptive manner to preserve original reasoning capabilities while improving counting performance.  

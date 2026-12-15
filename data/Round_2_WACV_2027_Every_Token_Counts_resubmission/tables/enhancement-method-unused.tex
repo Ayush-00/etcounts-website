@@ -1,0 +1,43 @@
+% % \usepackage{graphicx}
+
+
+% \begin{table}
+% \centering
+% \resizebox{\linewidth}{!}{%
+% \begin{tabular}{ccc}
+%                         & MAE  & OBOE  \\
+% FiLM                    & 0.63 & 0.78  \\
+% Concat                  & TODO &       \\
+% Static Residual         & 0.45 & 0.71  \\
+% Dynamic Residual (ours) & 0.41 & 0.66 
+% \end{tabular}
+% }
+% \end{table}
+
+
+% \usepackage{graphicx}
+
+
+\begin{table}
+\centering
+\resizebox{0.45\linewidth}{!}{%
+\begin{tabular}{c|cc}
+Token enhancement method         & MAE           & OBOE           \\ 
+\hline
+Concat                           & 0.64          & 0.79 
+\\
+FiLM                             & 0.63          & 0.78           \\
+Static Residual                  & 0.45          & 0.71           \\
+\textbf{Dynamic Residual (ours)} & \textbf{0.41} & \textbf{0.66} 
+\end{tabular}
+}
+\caption{\label{tab:enhancement-ablation}
+Different techniques for merging SSM and visual tokens. Counting metrics are reported on the \dataset~dataset. Our proposed dynamic residual integration performs the best.}
+\vspace{-3mm}
+\end{table}
+
+
+
+
+
+

@@ -1,0 +1,29 @@
+% \usepackage{graphicx}
+
+
+\begin{table}
+\centering
+\resizebox{0.6\linewidth}{!}{%
+\begin{tabular}{c|cc}
+\textbf{Task Type}            & \textbf{SSM Residual}   & \textbf{Original Model}  \\ 
+\hline
+Counting Problem     & 43.28          & 42.90                     \\
+Temporal Reasoning   & 50.85          & 51.98                     \\
+Action Reasoning     & 51.93          & 53.68                     \\
+Object Reasoning     & 59.69          & 59.69                     \\
+Spatial Perception   & 64.81          & 66.67                     \\
+Action Recognition   & 66.13          & 65.18                     \\
+OCR Problems         & 66.19          & 64.75                     \\
+Object Recognition   & 67.80          & 68.64                     \\
+Spatial Reasoning    & 75.00          & 75.00                     \\
+Information Synopsis & 77.71          & 78.95                     \\
+Attribute Perception & 78.38          & 76.58                     \\
+Temporal Perception  & 80.00          & 78.18                     \\ 
+\hline
+\textbf{Overall}     & \textbf{63.33} & \textbf{63.48}           
+\end{tabular}
+}
+\caption{\label{tab:performance-retention-vcf}
+Performance retention results, in accuracy \%, for the VideoChat-Flash model on the full Video-MME dataset. Adding the SSM information and doing counting specific training still retains counting performance.
+}
+\end{table}

@@ -1,0 +1,27 @@
+\section{Future Work and Conclusion}
+\vspace{-1mm}
+
+We use single-channel SSMs in this work, which can only capture simple cosine similarity between visual tokens. 
+However, `similarity' is a multi-dimensional concept, where two objects/events can be similar along one axis (e.g, color) and different across another (e.g, shape). To capture these nuances in the SSM, a multi-channel SSM may be explored in future work.
+Currently, the dynamic residual weight is predicted through mean-pooling of query tokens $q$. While this is enough to improve performance, this can be further optimized by processing $q$ through a sequential model like a transformer, to gain a finer understanding of the query semantics.
+Lastly, our approach merely predicts an answer to the query without explaining the prediction. Such explanations for the count—possibly in the form of temporal grounding, or chain-of-thought reasoning—can make the responses more trustworthy. It should be noted that \dataset~already contains these grounding or step-wise counting annotations, and we leave it to future work to utilize these to enhance the explainability of counting.  
+
+
+%\vspace{-2mm}
+
+\textbf{Conclusion.}
+In this work, we address the challenge of counting in Video-LLMs.
+We propose \approach, a model-agnostic framework that recovers fine-grained information lost during token merging.
+We utilize self-similarity to capture fine grained token-level similarities before this information is lost to token merging.
+Next, we re-inject this information through a dynamic residual correction framework to improve counting performance without compromising other video reasoning tasks.
+We demonstrate the effectiveness of the method on a query-based counting task by curating \dataset, a video counting dataset featuring longer videos with multiple actions. 
+Lastly, we perform extensive counting and general VQA evaluations with different Video-LLM backbones on Video-MME and MVBench to demonstrate the effectiveness of our method.
+% \AG{Can you fit VideoMME and MVBench task wise tables? change ablations to textbf, and remove comments from figure. See if you can.}
+
+% to enable robust evaluation on video counting, we introduce the~\dataset dataset; a new, challenging benchmark that moves beyond simple repetition counting to include complex videos with multiple actions.
+% Our experiments show that our method improves counting performance on \dataset~and Video-MME, while preserving general VLM capabilities on other tasks. 
+% This work represents a step towards more versatile VLMs, paving the way for future research in video understanding.
+
+% \SP{SP}
+
+% \YL{YL}

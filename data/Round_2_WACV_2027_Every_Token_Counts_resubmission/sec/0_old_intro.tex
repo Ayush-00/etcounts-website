@@ -1,0 +1,34 @@
+Video Language Models (VLMs) have emerged as powerful tools for video understanding, offering remarkable flexibility across diverse tasks and domains. These models can analyze video content, answer questions about what they observe, describe scenes, and engage in complex reasoning about temporal sequences. Their strength lies in their ability to understand both visual content and language, making them versatile solutions for a wide range of video analysis applications.
+
+Among the various capabilities required for comprehensive video understanding, counting plays a fundamental role. Whether determining how many times an action occurs, tracking object quantities over time, or understanding repetitive patterns, counting serves as a building block for more complex reasoning tasks. While specialized regression-based models and object detection methods often excel at simple counting problems, the true value of VLMs lies in their reasoning capabilities—and counting may well be a prerequisite for many of these reasoning tasks.
+
+However, our analysis reveals that current VLMs struggle significantly with counting tasks. Through systematic evaluation on the Video-MME benchmark, we find that counting consistently ranks among the most challenging tasks for these models. We identify two primary causes for this limitation:
+
+1. Lack of data: Explicit counting data is extremely scarce in current training datasets. While some publicly available counting datasets exist, directly training VLMs on this data often causes them to lose performance on natural videos and other important tasks.
+2. Architectural limitations: To process large videos efficiently, VLMs typically merge visual tokens in ways that sacrifice the fine-grained spatial and temporal information crucial for accurate counting.
+
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.9\linewidth]{images/Dynamic-residual.png}
+    \caption{Residual integration}
+    \label{fig:residual-integration}
+\end{figure}
+
+
+To address these challenges while preserving VLMs' broader capabilities, we develop a comprehensive approach. Rather than competing with specialized counting models—which often outperform general-purpose models on dedicated counting benchmarks—our goal is specifically to enhance the counting abilities of VLMs without compromising their performance on other tasks. This focus on improving existing VLMs, rather than replacing them, ensures that the enhanced models retain their versatility while gaining better counting capabilities.
+
+Our solution tackles both identified problems through complementary strategies:
+
+
+1. Dataset creation: We create STCount, a novel dataset that combines synthetic and natural videos to provide rich counting training data while maintaining the diversity needed for general video understanding. We generate longer videos by stitching together clips of repetitive actions and incorporate multi-turn conversations from ActivityNet to preserve natural interaction patterns.
+2. Architectural enhancement: We propose a model-agnostic approach that uses self-similarity matrices (SSMs) to recover fine-grained information lost during token merging, integrating this information through a residual correction framework that preserves performance on existing tasks.
+
+Thus, our contributions can be summarized as follows:
+
+\begin{itemize}
+    \item STCount dataset and new task: We propose a new task of query-based counting, and introduce a carefully designed dataset that balances counting-specific training with preservation of general video understanding capabilities. 
+    \item Model-agnostic enhancement method: We develop a technique that uses self-similarity matrices and residual integration to improve counting performance across different VLM architectures.
+    \item Enhanced VLM counting performance: We demonstrate that VLMs can achieve significantly better counting performance while maintaining their effectiveness on other video understanding tasks, opening new possibilities for more comprehensive video reasoning systems.
+    
+\end{itemize}

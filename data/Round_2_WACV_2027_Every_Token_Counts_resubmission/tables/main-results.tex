@@ -1,0 +1,73 @@
+% \usepackage{graphicx}
+% \usepackage{multirow}
+
+
+% \begin{table*}
+% \centering
+% \resizebox{\linewidth}{!}{%
+% \begin{tabular}{c|c|cccc|cccc}
+% \multirow{2}{*}{\textbf{Base Model}}           & Eval Dataset       & \multicolumn{4}{c|}{\textbf{\dataset}}                         & \multicolumn{4}{c}{\textbf{Video-MME Count}}                     \\ 
+% \cline{2-10}
+%                                           & Metrics            & \textbf{MAE ($\downarrow$)}  & \textbf{OBOE ($\downarrow$)} & \textbf{OBZE($\downarrow$)} & \textbf{RMSE($\downarrow$)} & \textbf{MAE($\downarrow$)}   & \textbf{OBOE($\downarrow$)} & \textbf{OBZE($\downarrow$)} & \textbf{RMSE($\downarrow$)}   \\ 
+% \hline
+% \multirow{3}{*}{\textbf{InternVideo2.5}}  & Original Model     & 1.05          & 0.86          & 0.95          & 15.67         & 0.42           & 0.37          & 0.66          & 6.50           \\
+%                                           & Vanilla Finetuning & 0.51          & 0.74          & 0.90          & \textbf{7.16} & 0.40 & 0.41             & 0.75             & 5.84               \\
+%                                           & \textbf{Ours}      & \textbf{0.41} & \textbf{0.66} & \textbf{0.88} & 7.24          & \textbf{0.33}  & \textbf{0.35} & \textbf{0.67} & \textbf{5.35}  \\ 
+% \hline
+% \multirow{3}{*}{\textbf{VideoChat-Flash}} & Original Model     & 0.83          & 0.85          & 0.95          & 12.29         & 0.6            & 0.5           & 0.79          & \textbf{6.43}  \\
+%                                           & Vanilla Finetuning & 0.61          & 0.76          & 0.93          & 6.18          & 0.53           & 0.46          & 0.81          & 7.12           \\
+%                                           & \textbf{Ours}      & \textbf{0.42} & \textbf{0.71} & \textbf{0.92} & \textbf{5.92} & \textbf{0.46}  & \textbf{0.44} & \textbf{0.74} & 7.59          
+% \end{tabular}
+% }
+% \caption{\label{tab:main}
+% Our main results, on InternVideo and VideoChat-Flash VLMs. Best results are shown in bold.
+% }
+% \end{table*}
+
+
+
+
+
+
+
+
+
+
+% \usepackage{graphicx}
+% \usepackage{multirow}
+
+
+% \usepackage{graphicx}
+% \usepackage{multirow}
+
+
+\begin{table*}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{c|c|cccc|cccc|cc}
+\multirow{2}{*}{\textbf{Backbone Model}}           & \textbf{Eval Dataset}   & \multicolumn{4}{c|}{\textbf{\dataset}}                         & \multicolumn{4}{c|}{\textbf{Video-MME Count}}                 & \multicolumn{2}{c}{\textbf{Video-MME General}}  \\ 
+\cline{2-12}
+                                          & \textbf{Metrics $\downarrow$} & \textbf{MAE}  & \textbf{OBOE} & \textbf{OBZE} & \textbf{RMSE} & \textbf{MAE}  & \textbf{OBOE} & \textbf{OBZE} & \textbf{RMSE} & \textbf{Accuracy $\uparrow$} & \textbf{$\Delta$ $\uparrow$}    \\ 
+\hline
+\multirow{3}{*}{\textbf{InternVideo2.5~\cite{internvideo}}}  & Original Model          & 1.05          & 0.86          & 0.95          & 15.67         & 0.42          & 0.37          & \textbf{0.66} & 6.5           & 62.7                   & -                      \\
+                                          & Vanilla Finetuning      & 0.51          & 0.74          & 0.9           & \textbf{7.16} & 0.4           & 0.41          & 0.75          & 5.84          & 60.7                   & -2.0                   \\
+                                          & \textbf{\approach (ours)}           & \textbf{0.41} & \textbf{0.66} & \textbf{0.88} & 7.24          & \textbf{0.33} & \textbf{0.35} & 0.67          & \textbf{5.35} & \textbf{63.2}          & \textbf{+0.5}           \\ 
+\hline
+\multirow{3}{*}{\textbf{VideoChat-Flash~\cite{videochatflash}}} & Original Model          & 0.83          & 0.85          & 0.95          & 12.29         & 0.6           & 0.5           & 0.79          & \textbf{6.43} & \textbf{63.5}          & -                      \\
+                                          & Vanilla Finetuning      & 0.61          & 0.76          & 0.93          & 6.18          & 0.53          & 0.46          & 0.81          & 7.12          & 57.8                   & -5.7                   \\
+                                          & \textbf{\approach (ours)}           & \textbf{0.42} & \textbf{0.71} & \textbf{0.92} & \textbf{5.92} & \textbf{0.46} & \textbf{0.44} & \textbf{0.74} & 7.59          & 63.3                   & \textbf{-0.2}          \\ 
+\hline
+\multirow{3}{*}{\textbf{CountLLM~\cite{countllm}}}        & Original Model          & -             & -             & -             & -             & -             & -             & -             & -             & -                      & -                      \\
+                                          & Vanilla Finetuning      & 0.49          & 0.76          & 0.96          & 7.89          & 0.43          & 0.38          & \textbf{0.68} & 6.1           & -                      & -                      \\
+                                          & \textbf{\approach (ours)}           & \textbf{0.43} & \textbf{0.68} & \textbf{0.9}  & \textbf{7.58} & \textbf{0.39} & \textbf{0.35} & \textbf{0.68} & \textbf{5.74} & -                      & -                     
+\end{tabular}
+}
+\caption{\label{tab:main}
+Our main results on the counting task using different Video-LLMs and different baselines. 
+% We evaluate on our curated dataset \dataset and Video-MME counting subset. We also measure performance on the full Video-MME benchmark for performance retention evaluation.
+Best results for each model are shown in bold. Our SSM approach can enhance counting performance across different backbones.
+Refer to \cref{sec:experimental-setup} for details on the metrics.
+%\AG{Replace ours with \approach}
+}
+\vspace{-3mm}
+\end{table*}

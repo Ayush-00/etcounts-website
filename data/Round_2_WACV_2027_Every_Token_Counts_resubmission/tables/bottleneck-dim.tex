@@ -1,0 +1,15 @@
+\begin{table}
+        \centering
+        %\small % Slightly smaller font to ensure fit
+        \begin{tabular}{c|cc}
+            \textbf{Bottleneck} $d_b$ & \textbf{MAE}  & \textbf{OBOE}  \\ 
+            \hline
+            256            & 0.5  & 0.73  \\
+            512            &\textbf{ 0.41} & \textbf{0.66}  \\
+            1024           & 0.43 & 0.68  
+        \end{tabular}
+        \vspace{-2mm}
+        \caption{Effect of the SSM bottleneck dimension $d_b$. A balance is needed to capture information without confusing the model.}
+        \label{tab:bottleneck-dim}
+        \vspace{-2mm}
+\end{table}

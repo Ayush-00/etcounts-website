@@ -1,0 +1,162 @@
+\documentclass[10pt,twocolumn,letterpaper]{article}
+\usepackage[rebuttal,applications]{wacv}  % use this for an Applications Track rebuttal
+% \usepackage[rebuttal,algorithms]{wacv}  % use this for an Algorithms Track rebuttal
+%\usepackage[rebuttal,datasets]{wacv}  % use this for a Datasets Track rebuttal
+
+% Include other packages here, before hyperref.
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+
+% Import additional packages in the preamble file, before hyperref
+\input{preamble}
+
+% If you comment hyperref and then uncomment it, you should delete
+% egpaper.aux before re-running latex.  (Or just hit 'q' on the first latex
+% run, let it finish, and you should be clear).
+\definecolor{wacvblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=wacvblue]{hyperref}
+
+% Pull in labels from main.tex so \cref works when compiling this file
+% standalone. Requires main.tex (and main.aux) to have been compiled first.
+\usepackage{xr}
+\externaldocument{main}
+
+% If you wish to avoid re-using figure, table, and equation numbers from
+% the main paper, please uncomment the following and change the numbers
+% appropriately.
+%\setcounter{figure}{2}
+%\setcounter{table}{1}
+%\setcounter{equation}{2}
+
+% If you wish to avoid re-using reference numbers from the main paper,
+% please uncomment the following and change the counter value to the
+% number of references you have in the main paper (here, 100).
+%\makeatletter
+%\apptocmd{\thebibliography}{\global\c@NAT@ctr 100\relax}{}{}
+%\makeatother
+
+%%%%%%%%% PAPER ID  - PLEASE UPDATE
+\def\wacvPaperID{1023} % *** Enter the WACV Paper ID here
+\def\confName{WACV}
+\def\confYear{2027}
+
+\newcommand{\Rone}[1]{\textcolor{Orange}{#1}}
+\newcommand{\Rtwo}[1]{\textcolor{Cyan}{#1}}
+\newcommand{\Rthree}[1]{\textcolor{ForestGreen}{#1}}
+
+\begin{document}
+
+%%%%%%%%% TITLE - PLEASE UPDATE
+\title{Rebuttal: ETCounts}  % **** Enter the paper title here
+
+\maketitle
+\thispagestyle{empty}
+\appendix
+
+%%%%%%%%% BODY TEXT - ENTER YOUR RESPONSE BELOW
+Reviewer key: \Rone{k7BG (R1)}, \Rtwo{dTxE (R2)}, \Rthree{tDt7 (R3)}
+
+We thank the reviewers for their feedback, and are glad they find our problem well motivated (\Rone{R1}, \Rthree{R3}), our method model-agnostic and performance preserving (\Rone{R1}), our evaluation comprehensive (\Rtwo{R2}), and \dataset~a useful contribution (\Rthree{R3}). We 
+respond to some concerns raised by the reviewers. All section references refer to the newer version.
+
+\Rone{R1: Metric definitions.}
+We have already provided the metric definitions in the Appendix (\cref{sec:metric-define}).
+You are correct in observing that MAE is normalized by the count, but RMSE is not. We clarify this in the text.
+
+\Rone{R1}, \Rtwo{R2:} \Rone{Improvement claim.}
+We claimed 60\% improvement over the original model, since the data and the SSM are both our contributions. We have updated the abstract to also report improvement over the finetuned baseline.
+
+
+\Rone{R1: Compute cost.}
+This has already been included in the appendix in \cref{sec:compute}. We  expand this section to also include GPU memory and also discuss the SSM computation cost being linear in video length rather than quadratic.
+
+
+\Rone{R1: External validity on non-synthetic data.}
+We have already included an evaluation on OVR in the appendix (\cref{sec:ovr-eval}). Note that we do not train on OVR.
+Further, Video-MME itself consists of non-synthetic, long videos containing multiple actions, and our reported results on it support the validity of our approach beyond \dataset.
+
+\Rone{R1: Soften sub-point claims.}
+We acknowledge that gains on general video capabilities may be small.
+We have reframed the discussion to say that general performance is retained, while improving counting.
+
+\Rone{R1: Release \dataset.}
+We will release it on acceptance.
+
+\Rone{R1: Failure cases.}
+Some example failure cases have already been included in Appendix \cref{fig:failure-cases}. Some of them are in the high-count regime as you pointed out.
+
+\Rone{R1: Cross-bag repetition is not captured.}
+% This is precisely the point! We introduce SSMs only to capture the repetitions within the same token bag, since tokens in the same bag are merged together.
+% Tokens across different bags are never merged with each other, and thus information is never lost across bags. Thus, our SSM formulation does not capture cross bag repetition.
+This is precisely the point!
+We introduce SSMs only within each token bag, since only bagged tokens are merged together. 
+Tokens across bags are never merged, so cross-bag information is never lost, and thus our SSM formulation does not capture cross-bag repetition.
+
+\Rone{R1: Count-LLM reimplementation.}
+% We re-implemented CountLLM because of the lack of released source code. 
+% As a sanity check, we compared our CountLLM implementation results on RepCount. We achieve an MAE of 0.165 as opposed to 0.162 reported in the CountLLM paper. This shows that our implementation is sound.
+% Note that after this sanity check, we made some changes to the model to adapt it to the query-based counting task (Appendix \cref{{sec:supple-countllm-changes}}).
+We re-implemented CountLLM due to the lack of released source code; our version achieves 0.165 MAE on RepCount vs.\ the reported 0.162, confirming it is sound. 
+We adapt our implementation further for query-based counting (Appendix \cref{sec:supple-countllm-changes}).
+
+
+\Rone{R1: LoRA baseline.}
+% We followed the finetuning method of the original backbone to be consistent with its implementation. 
+% As already detailed in Appendix \cref{tab:hyperparams}, this meant LoRA for CountLLM and full finetuning for other backbones. Thus, the CountLLM rows in \cref{tab:main}--both vanilla finetuned and the ETCounts version--are the requested LoRA experiments.
+We follow each backbone's original finetuning method for consistency (Appendix \cref{tab:hyperparams}): LoRA for CountLLM, full finetuning otherwise—thus, the CountLLM rows in \cref{tab:main} already are the requested LoRA experiments. 
+In addition, we also perform vanilla finetuning of InternVideo2.5 with LoRA. It achieves an MAE of 0.82 on \dataset, compared to 0.51 MAE of the fully finetuned baseline. 
+Further, this LoRA baseline achieves 61.1\% on Video-MME, compared to 60.7\% for full vanilla finetuning.
+Thus, we observe that LoRA is better at retention but worse for the target counting task than full vanilla finetuning.
+Our method \approach~beats both these baselines.
+This is now added to Appendix \cref{sec:lora-mixed}.
+
+\Rone{R1: Mixed-data finetuning.}
+We chose not to train with mixed counting and general video data for practical reasons. 
+Requiring general video data to improve counting abilities of Video-LLMs is less desirable, needing more data collection. We develop a method which preserves performance without general video data.
+% We want to improve the counting abilities of Video-LLMs, but needing general video data for this seems to be less practical, especially since our developed approach already retains general performance while being finetuned only on counting data.
+% This is now added to Appendix \cref{sec:lora-mixed}.
+
+
+\Rtwo{R2: Causal claim about token merging is not isolated.}
+We would like to clarify that the diagnostic experiment in \cref{sec:ablations}, which \Rone{R1} agrees to be correctly diagnosing the issue, actually keeps token count the same. 
+Specifically, for the $n=32$ and $n=8$ frame experiments, the 4X reduction in sampled frames balances out the resulting 4X increase in tokens due to no merging in the latter.
+Higher performance without merging, even with the same total token count, isolates the issue with token merging.
+% Thus, the total token count remains the same--but the no-merging performance still beats the performance with merging.
+We  clarify this in the new version.
+
+\Rtwo{R2: Adding controls.}
+We thank the reviewer for these specific suggestions. We run two additional controlled experiments with InternVideo2.5 on \dataset, matching the parameter count of our full method: (1) random, non-SSM features fed to $R$, and (2) a random query embedding fed to $G$. Neither control matches the performance of our full method, confirming that our gains are not explained by added capacity or by the gating mechanism alone, but require the self-similarity content itself. Full results and discussion are in the Appendix (\cref{sec:controls}).
+
+\Rtwo{R2: Backbone specific definitions of SSMs and bags.}
+These details are already present in Appendix \cref{sec:backbone-specific-details}.
+
+
+\Rthree{R3: Token merging is difficult for counting.}
+% We do not rely on token merging to count--rather, we try to counter the effects of token merging while counting (\cref{sec:intro}). We note that counting is not the only task Video-LLMs are used for, and token merging is useful to make Video-LLMs practical for many different tasks on long videos. Thus, we try to count despite the effects of token-merging.
+We don't rely on token merging to count--we counter its effects while counting (\cref{sec:intro}). 
+Token merging remains useful for making Video-LLMs practical on long videos across many other tasks, so we work around it rather than remove it.
+
+\Rthree{R3: More counting style problems.}
+We note that Video-MME, the benchmark we have evaluated on, already contains counting questions of similar types to those described. Some examples: (1) Switching subjects: on the same video, QIDs 443-1/443-2 asks about the action counts of two different players, requiring the model to attribute actions to the correct subject. (2) Temporal presence counting: QID 130-1 asks for the number of individuals present in a store at a given time. (3) Tracking/re-identification-style counting: QID 861-2 asks how many times a traveler reunites with another character across scene cuts in a long video.
+We have added a discussion of these examples in Appendix \cref{sec:videomme-details}.
+
+%\AG{Add confidential AC comment.}
+
+
+
+
+
+
+
+
+
+% %%%%%%%%% REFERENCES
+% {
+%     \small
+%     \bibliographystyle{ieeenat_fullname}
+%     \bibliography{main}
+% }
+
+\end{document}

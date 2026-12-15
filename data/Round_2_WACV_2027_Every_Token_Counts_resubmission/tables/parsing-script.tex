@@ -1,0 +1,87 @@
+% Define colors for code highlighting
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolor}{rgb}{0.96,0.96,0.96}
+
+\lstset{
+    language=Python,
+    backgroundcolor=\color{backcolor},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\scriptsize\ttfamily, % Footnotesize is "just a bit" smaller than small
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2,
+    frame=single
+}
+
+
+\begin{lstlisting}[caption={Parsing function for number extraction from natural language responses from LLMs. The script is designed to handle a large range of numbers. In practice, this script is able to parse all the LLM outputs across all our experiments.}]
+def extract_number_from_response(response_text):
+    """
+    Extracts a number from a string, making it more flexible.
+    Handles digits (e.g., "56") and number words (e.g., "fifty").
+    """
+    if not isinstance(response_text, str):
+        return None
+
+    # 1. Look for digits first
+    matches = re.findall(r'\d+', response_text)
+    if len(matches) == 1:
+        return int(matches[0])
+    elif len(matches) > 1:
+        return None
+
+    # 2. Parse number words
+    text = response_text.lower().replace('-', ' ') 
+    words = re.findall(r'\b\w+\b', text)
+
+    num_words = {
+        'zero': 0, 'one': 1, 'two': 2, 'three': 3, 'four': 4, 
+        'five': 5, 'six': 6, 'seven': 7, 'eight': 8, 'nine': 9,
+        'ten': 10, 'eleven': 11, 'twelve': 12, 'thirteen': 13, 
+        'fourteen': 14, 'fifteen': 15, 'sixteen': 16,
+        'seventeen': 17, 'eighteen': 18, 'nineteen': 19, 
+        'twenty': 20, 'thirty': 30, 'forty': 40, 'fifty': 50,
+        'sixty': 60, 'seventy': 70, 'eighty': 80, 'ninety': 90
+    }
+    magnitude_words = {'hundred': 100, 'thousand': 1000, 'million': 1000000}
+    
+    sequence_to_parse = []
+    for word in words:
+        if word in num_words or word in magnitude_words:
+            sequence_to_parse.append(word)
+        elif sequence_to_parse:
+            break
+            
+    if not sequence_to_parse:
+        return None
+
+    total = 0
+    current_group_val = 0
+    for word in sequence_to_parse:
+        if word in num_words:
+            current_group_val += num_words[word]
+        elif word in magnitude_words:
+            multiplier = magnitude_words[word]
+            current_group_val = current_group_val if current_group_val > 0 else 1
+            total += current_group_val * multiplier
+            current_group_val = 0
+
+    total += current_group_val
+    
+    if total > 0 or "zero" in sequence_to_parse:
+        return total
+    else:
+        return None
+\end{lstlisting}

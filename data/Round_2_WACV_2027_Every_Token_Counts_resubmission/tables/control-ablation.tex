@@ -1,0 +1,16 @@
+\begin{table}[t]
+\centering
+    \begin{tabular}{c|c} % 'l' for the first column is better for long text
+        \textbf{Method} & \textbf{MAE} \\
+        \hline
+        Random SSM features & 0.53 \\
+        Vanilla Finetuning              & 0.51 \\
+        Random query embedding           & 0.46 \\
+        Static Residual                 & 0.45 \\
+        \textbf{Dynamic Residual (\approach)} & \textbf{0.41}
+    \end{tabular}
+    \vspace{-2mm}
+    \caption{Control experiments isolating the contribution of self-similarity content from added capacity and gating, using InternVideo2.5 on \dataset.}
+    \vspace{-5mm}
+\label{tab:control-ablation}
+\end{table}

@@ -1,0 +1,35 @@
+\vspace{-2mm}
+\begin{abstract}
+\vspace{-7mm}
+
+
+Video-LLMs have emerged as powerful tools 
+for video understanding, but they still struggle with fine-grained tasks like counting.
+Simple fine-tuning on counting data 
+improves this, however it comes at a cost of 
+general video understanding performance.
+To address this, we propose \approach, a method which leverages self-similarity to capture local fine-grained counting information. 
+We inject this into the model 
+using a dynamic residual correction framework to preserve general video reasoning performance.
+We evaluate this approach on our curated counting dataset \dataset, featuring longer videos and multiple actions per video as opposed to current single-action repetitive counting datasets.
+Experiments on \dataset, Video-MME and MVBench show that our approach reduces counting error by up to \textbf{60\%} %compared to the original model, 
+%and by \textbf{12--31\%} over simple fine-tuning, 
+while maintaining effectiveness on other tasks.
+
+
+
+
+
+
+% We also conduct extensive experiments on general benchmarks like Video-MME and MVBench to demonstrate the effectiveness of the approach. 
+% To address this, we propose a model-agnostic method \textbf{\approach}, that leverages self-similarity matrices to recover fine-grained temporal information lost during token merging. 
+% Our technique dynamically integrates this information through a residual correction framework, selectively incorporating relevant details to boost the model's counting abilities. 
+% We also curate \dataset, a new benchmark to overcome the limitations of existing single-action counting datasets, featuring long videos and query-based counting with multiple actions.
+% 
+
+
+
+%\keywords{Video counting \and Video LLMs \and Query-based counting}
+
+\end{abstract}
+

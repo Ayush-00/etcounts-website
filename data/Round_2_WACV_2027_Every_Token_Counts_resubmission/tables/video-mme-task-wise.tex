@@ -1,0 +1,35 @@
+% \usepackage{graphicx}
+
+
+\begin{table*}[t]
+\centering
+\resizebox{0.75\linewidth}{!}{%
+\begin{tabular}{c|ccc|ccc}
+\multicolumn{1}{l|}{} & \multicolumn{3}{c|}{\textbf{InternVideo2.5}}                       & \multicolumn{3}{c}{\textbf{VideoChat-Flash}}                        \\ 
+\cline{2-7}
+\textbf{Task Type}    & \textbf{Original} & \textbf{Vanilla FT} & \textbf{ETCounts} & \textbf{Original} & \textbf{Vanilla FT} & \textbf{ETCounts}  \\ 
+\hline
+Counting Problem\tablefootnote{This is different from the counting task in \cref{tab:main}, as answer choices are provided in this full Video-MME evaluation.}      & 39.6              & 31.0                       & 42.9              & 42.90             & 30.24                      & 45.28              \\
+Temporal Reasoning    & 48.6              & 38.4                       & 48.6              & 51.98             & 49.15                      & 50.85              \\
+Object Reasoning      & 57.5              & 59.0                       & 56.8              & 59.69             & 55.73                      & 59.69              \\
+Action Reasoning      & 56.1              & 54.0                       & 58.3              & 53.68             & 51.23                      & 51.93              \\
+Action Recognition    & 62.9              & 60.7                       & 61.3              & 65.18             & 61.98                      & 66.13              \\
+Temporal Perception   & 69.1              & 65.5                       & 67.3              & 78.18             & 69.09                      & 80.00              \\
+Object Recognition    & 69.2              & 68.9                       & 69.5              & 68.64             & 63.28                      & 67.80              \\
+OCR Problems          & 70.5              & 70.5                       & 71.2              & 64.75             & 48.2                       & 66.19              \\
+Spatial Perception    & 72.2              & 72.2                       & 74.1              & 66.67             & 66.67                      & 64.81              \\
+Attribute Perception  & 76.1              & 74.8                       & 76.1              & 76.58             & 69.37                      & 78.38              \\
+Spatial Reasoning     & 75.0              & 78.6                       & 78.6              & 75.00             & 82.14                      & 75.00              \\
+Information Synopsis  & 78.0              & 76.8                       & 78.6              & 78.95             & 74.61                      & 77.71              \\ 
+\hline
+\textbf{Overall}      & \textbf{62.7}     & \textbf{60.7}              & \textbf{63.2}     & \textbf{63.48}    & \textbf{57.74}             & \textbf{63.33}    
+\end{tabular}
+}
+\caption{
+Task-wise performance analysis on the Video-MME benchmark. This reveals that current Video-LLMs struggle in counting compared to other general VQA tasks.
+Vanilla FT refers to simple finetuning of the models on \dataset, which causes a slight drop in overall performance. 
+Using \approach~mitigates this drop while improving counting performance. 
+}
+\label{tab:task-wise-videomme}
+\vspace{-4mm}
+\end{table*}

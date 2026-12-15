@@ -1,0 +1,72 @@
+
+% % \usepackage{graphicx}
+
+
+% \begin{table}
+% \centering
+% \resizebox{\linewidth}{!}{%
+% \begin{tabular}{c|c|c}
+% \textbf{Task Type  }          & \textbf{SSM Residual} & \textbf{InternVideo2.5}  \\ 
+% \hline
+% Counting Problem     & 42.91\%      & 39.55\%         \\
+% Temporal Reasoning   & 48.59\%      & 48.59\%         \\
+% Object Reasoning     & 56.83\%      & 57.49\%         \\
+% Action Reasoning     & 58.25\%      & 56.14\%         \\
+% Action Recognition   & 61.34\%      & 62.94\%         \\
+% Temporal Perception  & 67.27\%      & 69.09\%         \\
+% Object Recognition   & 69.49\%      & 69.21\%         \\
+% OCR Problems         & 71.22\%      & 70.50\%         \\
+% Spatial Perception   & 74.07\%      & 72.22\%         \\
+% Attribute Perception & 76.13\%      & 76.13\%         \\
+% Spatial Reasoning    & 78.57\%      & 75.00\%         \\
+% Information Synopsis & 78.64\%      & 78.02\%         \\ 
+% \hline
+% \textbf{Overall}              & \textbf{63.19\%}      & \textbf{62.70\%}        
+% \end{tabular}
+% }
+% \caption{\label{tab:performance-retention-iv}
+% Our model is able to retain performance on the other tasks in the Video-MME benchmark even after largely counting-specific training. 
+% }
+% \end{table}
+
+
+
+
+% \usepackage{graphicx}
+
+
+
+
+% \usepackage{graphicx}
+
+
+\begin{table}[t]
+\centering
+\resizebox{0.5\linewidth}{!}{%
+\begin{tabular}{c|ccc}
+\textbf{Task Type}   & \begin{tabular}[c]{@{}c@{}}\textbf{Original}\\\textbf{Model}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Vanilla}\\\textbf{Finetuning}\end{tabular} & \begin{tabular}[c]{@{}c@{}}\textbf{Ours}\\\textbf{(SSM)}\end{tabular}  \\ 
+\hline
+Counting Problem     & 39.6              & 31.0                                                                          & 42.9                                                                      \\
+Temporal Reasoning   & 48.6              & 38.4                                                                          & 48.6                                                                      \\
+Object Reasoning     & 57.5              & 59.0                                                                          & 56.8                                                                      \\
+Action Reasoning     & 56.1              & 54.0                                                                          & 58.3                                                                      \\
+Action Recognition   & 62.9              & 60.7                                                                          & 61.3                                                                      \\
+Temporal Perception  & 69.1              & 65.5                                                                          & 67.3                                                                      \\
+Object Recognition   & 69.2              & 68.9                                                                          & 69.5                                                                      \\
+OCR Problems         & 70.5              & 70.5                                                                          & 71.2                                                                      \\
+Spatial Perception   & 72.2              & 72.2                                                                          & 74.1                                                                      \\
+Attribute Perception & 76.1              & 74.8                                                                          & 76.1                                                                      \\
+Spatial Reasoning    & 75.0              & 78.6                                                                          & 78.6                                                                      \\
+Information Synopsis & 78.0              & 76.8                                                                          & 78.6                                                                      \\ 
+\hline
+\textbf{Overall}     & \textbf{62.7}     & \textbf{60.7}                                                                 & \textbf{63.2}                                                            
+\end{tabular}
+}
+\caption{\label{tab:performance-retention-iv}
+Our model is able to retain performance on the MCQ tasks in the Video-MME benchmark even after largely counting-specific training. On the other hand, vanilla finetuning causes overall performance to drop. These results are obtained using  InternVideo2.5 as the base model.
+% \AG{Make a colorful figure to show performance? - Spider plot!}
+% \AG{No. Spider plot is when one model is clearly better at all tasks. We want to show ours is same as original, but vanilla FT is worse}
+%\AG{Move to supple? Or maybe add VCF too in this in same line.}
+}
+\vspace{-3mm}
+\end{table}

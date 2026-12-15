@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+    \begin{tabular}{c|cc} % 'l' for the first column is better for long text
+        \textbf{Token enhancement} & \textbf{MAE} & \textbf{OBOE} \\ 
+        \hline
+        Concat            & 0.64 & 0.79 \\
+        FiLM              & 0.63 & 0.78 \\
+        Static Residual   & 0.45 & 0.71 \\
+        \textbf{Dynamic Residual} & \textbf{0.41} & \textbf{0.66} 
+    \end{tabular}
+    \vspace{-2mm}
+    \caption{Comparison of methods to fuse SSM and visual tokens. The dynamic residual method performs the best.}
+    \vspace{-5mm}
+\label{tab:enhancement-ablation}
+\end{table}
+
+
+
+

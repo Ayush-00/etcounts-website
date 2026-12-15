@@ -1,0 +1,476 @@
+\clearpage
+
+
+% % 1. Save the current counter values
+% \newcounter{tempSection}
+% \newcounter{tempFigure}
+% \newcounter{tempTable}
+% \setcounter{tempSection}{\value{section}}
+% \setcounter{tempFigure}{\value{figure}}
+% \setcounter{tempTable}{\value{table}}
+
+
+
+\setcounter{page}{1}
+
+
+
+
+% 3. Define the New Title
+% \title{Appendix: ETCounts}
+%\author{Ayush Gupta \and Co-authors}
+%\date{\today}
+
+% 4. Force LaTeX to "re-print" the title
+\maketitlesupplementary
+
+
+
+% 5. Restore the counters so they continue from the main paper
+% \setcounter{section}{\value{tempSection}}
+% \setcounter{figure}{\value{tempFigure}}
+% \setcounter{table}{\value{tempTable}}
+
+
+\section{Overview}
+In this supplementary material, we aim to provide more specific details about the method and its implementation.
+We start with providing additional details about the \dataset~dataset and the evaluation metrics used. We then provide backbone-specific details about token grouping, followed by additional details about implementation and evaluation. We also describe the changes made to the CountLLM model to adapt it to the query-based counting task. Further, we provide a comprehensive list of the hyperparameters used for training \approach~with different Video-LLMs. 
+
+We also provide additional experimental results in this appendix, to gain further insights into the developed method. Firstly, we provide some qualitative failure cases of \approach, along with potential reasons behind these failures. 
+We provide results on the RepCount dataset for the RAC task, along with detailed task-wise evaluation on the general video benchmark MVBench. 
+We also include an ablation on the number of sampled frames in the Video-MME benchmark. We conclude by discussing the compute costs of analysing SSMs in our method. 
+
+%\AG{Do a full read-through of the appendix}
+
+\section{\dataset~additional details}
+% 5. Dataset length distribution
+% 5.1 More description of dataset -- random pause, try to improve count probability in lower range, etc.
+
+As mentioned in the main paper, the \dataset~dataset is created by stitching together multiple single-activity video clips taken from RepCount~\cite{transrac}.
+The distribution of the number of clips per video is shown in \cref{fig:data_stats_only} of the main paper. 
+To stitch together two videos, we simply concatenate the video frames along the temporal dimension. However, to increase the diversity in the transitions, we sometimes include a `random pause' type of stitching - where we either repeat the last frame of the previous video, or introduce complete black frames. The length of this pause is randomly sampled from 1.0s to 2.0s each time it is introduced. We set the probability of the pause being introduced at a transition to 0.3. 
+% This `pause placeholder' element is also present in the annotation file for the dataset.
+Naturally, a pause does not contribute to any action counts or repetitions. %, and only introduces more diversity in the video. 
+
+We also show the distribution of the ground truth counts for all queries in \cref{fig:data_stats_only} of the main paper. This is the total number of repetitions of the desired action for each query.
+It can be observed that lower counts ($\leq 8$) are more common than higher counts ($\geq 20$).
+% We sampled lower counts more often, since we wanted a `natural' distribution of counts. 
+This is also true for traditional RAC datasets~\cite{transrac, repnet, ovr}, which have a long-tailed distribution of ground truth counts.
+We think that in a practical scenario, lower count actions would be more prevalent than higher count repetitions. However, we avoid a long-tailed distribution and try to keep a uniform distribution to ensure sufficient diversity in the dataset.
+
+%\AG{Include more video samples of the dataset}
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\linewidth]{images/more_dataset_samples.png}
+    \caption{More example videos and corresponding queries from the \dataset~dataset. The videos are created by stitching together multiple single action video clips, to generate a longer and more complex video containing multiple actions. A model must identify each action, count the relevant repetitions, and add up the counts to correctly answer the query.}
+    \label{fig:more_dataset_samples}
+\end{figure*}
+
+
+\section{Video-MME additional details}
+\label{sec:videomme-details}
+While \dataset~is specifically designed for query-based multi-action counting, we note that Video-MME~\cite{videomme} already contains a diverse set of counting-style questions beyond simple repetition counting, which further supports its use for evaluating the validity of our approach.
+
+We highlight some examples of varying counting relevant tasks present in Video-MME:
+\begin{itemize}
+    \item \textbf{Switching subjects.} Some questions require attributing and counting actions separately for different subjects in the same video. For example, QIDs 443-1 and 443-2 ask about the action counts of two different players in the same video, requiring the model to correctly attribute each action to the relevant subject before counting.
+    \item \textbf{Temporal presence counting.} Some questions require counting the number of entities present at a specific point in time, rather than counting repeated actions. For example, QID 130-1 asks for the number of individuals present in a store at a given time.
+    \item \textbf{Tracking/re-identification-style counting.} Some questions require re-identifying a subject across cuts or gaps in the video and counting occurrences of an event involving them. For example, QID 861-2 asks how many times a traveler reunites with another character across scene cuts in a long video.
+\end{itemize}
+
+These examples show that Video-MME already evaluates a comprehensive range of counting-style problems beyond the multi-action repetition counting targeted by \dataset, further supporting the external validity of our reported results on this benchmark.
+
+
+\section{Evaluation metrics}
+\label{sec:metric-define}
+We evaluate the counting task using four standard metrics: Mean Absolute Error (MAE), Off-by-One Error (OBOE),
+Off-by-Zero Error (OBZE), and Root Mean Squared Error
+(RMSE).
+
+For a ground-truth count $c_i$ and a predicted count $\hat{c}_i$ for the i-th query, the metrics are defined as:
+\nopagebreak
+\begin{align}
+\text{MAE} &= \frac{1}{N} \sum_{i=1}^N \frac{\left| \hat{c}_i - c_i \right|}{c_i + \epsilon} \\
+\text{OBOE} &= 1 - \frac{1}{N} \sum_{i=1}^N \mathbf{1}\left( \left| \hat{c}_i - c_i \right| \leq 1 \right) \\
+\text{OBZE} &= 1 - \frac{1}{N} \sum_{i=1}^N \mathbf{1}\left( \hat{c}_i = c_i \right) \\
+\text{RMSE} &= \sqrt{\frac{1}{N} \sum_{i=1}^N \left( \hat{c}_i - c_i \right)^2}
+\end{align}
+
+where \textbf{1} is a step function which evaluates to 1 if the condition is true, and 0 otherwise. $\epsilon = 0.1$ prevents a divide by zero error~\cite{repnet_clarification}.
+Note that Mean Absolute Error is a confusing term, since MAE it as actually normalized error instead of absolute error. However, we keep the naming consistent with current literature to avoid confusion~\cite{transrac, repnet, repnet_clarification, countllm}. 
+
+
+
+\section{Backbone specific details about \approach}
+\label{sec:backbone-specific-details}
+In the main paper, we describe the general idea of using SSMs to recover the information lost during token merging. \cref{fig:framework} and \cref{sec:method} describe a general framework about how \approach can be implemented in Video-LLMs by identifying some type of implicit grouping of tokens into `bags'.
+Recall that each bag comprises of tokens which may be merged with each other, and there is an SSM generated for each bag. 
+Since we try our approach with three models, each having their own way of token merging, there are some differences between how this method works with each.
+As such, we need to define what is a `bag' of tokens differently for each model.
+We discuss these backbone-specific details for InternVideo2.5, VideoChat-Flash and CountLLM in this section.
+
+
+\subsection{InternVideo2.5.}
+As described in \cref{sec:ablations} of the main paper, InternVideo2.5 uses a `temporal span' to create an initial grouping of tokens.
+Within each group, a bipartite soft matching process is applied to reduce the token count.
+Specifically, a bipartite graph is constructed with each token representing a node in the graph. Edges are drawn between the top $k$\footnote{$k$ is decided dynamically for each iteration, based on the target token count.} pairs of most similar tokens, decided by cosine similarity.
+The nodes connected by edges are merged into one token, using ToMe~\cite{similarity_token_merging}.
+Doing this bipartite soft matching over multiple iterations reduces the number of tokens until a target token count is reached.\footnote{InternVideo2.5 uses a target token count of 64 per temporal span group.}
+% iV uses a temporal span to make initial grouping of tokens. Within each group, a bipartite soft matching process is applied for a few iterations. In each iteration, a bipartite graph is constructed with the top x pairs of matching tokens linked with edges. At the end of an iteration, all the nodes connected by edges are merged into one token. Doing this process over multiple iterations reduces # tokens until a desirable amount is reached.
+
+To implement ETCounts within the InternVideo2.5 framework, we keep track of which nodes/tokens were connected with edges in the graph during the iterative bipartite matching process.
+In the end, all the tokens which were connected by an edge at any point across all iterations are put in the same `bag', and an SSM is computed for each bag.
+
+\subsection{VideoChat-Flash.}
+The grouping process in the VideoChat-Flash model is relatively straightforward.
+This model splits the video into a fixed number of $N_c$ equally sized clips~\cite{videochatflash}, and also uses cosine similarity to determine the most similar tokens.
+These tokens are mean-pooled to form the merged token.
+For VideoChat-Flash, we define a `bag' to be all the video tokens coming from the same clip. Thus, for this model, the number of bags are fixed but the size of each bag varies depending on the length of the input video. 
+
+Note that both InternVideo2.5 and VideoChat-Flash use Hierarchical Compression (HiCo), where they reduce tokens in two stages - the first, as described above, and second, by performing multimodal token dropout during LLM inference~\cite{internvideo, videochatflash}.
+Since token dropout is a form of learnable token reduction happening within the LLM, we think that the ability to preserve relevant tokens can be learnt during the finetuning phase of the LLM. 
+Thus, we keep token dropping unchanged, and create token `bags' only from the first step of HiCo.
+
+\subsection{CountLLM.}
+% The original CountLLM does xyz... we change it to abc... and then describe the grouping of tokens. \AG{TODO}
+
+For CountLLM, token merging happens inside the periodicity transformer. Specifically, the model learns a set of periodicity queries in its pretraining stage. Through the periodicity transformer, a cross-attention mechanism is applied between the raw video tokens (which act as keys) and these periodicity queries (which act as queries).
+Subsequently, the transformer generates attention weights over the video tokens, and computes the output through a weighted average of the video tokens (values) with the attention weights. 
+This cross attention framework results in a compressed number of output tokens, determined by the number of periodicity queries (which is generally much less compared to the number of raw video tokens).
+
+The grouping of tokens into bags is more subtle in CountLLM compared to the models previously described, since each output token is a soft weighted average computed from \emph{all} the raw video tokens. This can also be seen as a `soft-merging' operation where all the raw video tokens are used to some extent, as determined by the periodicity transformer.
+Treating the entire set of input video tokens as one bag is not ideal, since that will result in a single huge SSM being used to enhance every output token.
+Instead, we group the input video tokens into bags by thresholding based on the attention weight. 
+% To define a bag of tokens and compute the SSM, we need to identify tokens which were merged together.
+% This cross attention framework used by CountLLM does a `soft-merging' operation.
+Specifically, we store the attention weights of the last layer in the periodicity transformer, which indicates how much each raw video token is being attended to for each query. Next, we apply a threshold $thresh$ on these attention weights, and put all video tokens exceeding this threshold into the same group.
+Doing this process for every periodicity query yields different groups for each periodicity query. 
+Finally, we merge the groups which have $\geq l$ number of common tokens, and this gives us the bags of tokens which are further used to compute the SSMs.
+The idea is that a raw video token with a low enough attention weight does not contribute to the resulting output significantly. Thus, that input token is not considered part of the SSM.
+
+We set the attention weight threshold $thresh = 0.05$ empirically, and merge the groups which have an intersection of $\geq l=5$ video tokens.
+
+
+
+
+
+
+
+
+
+
+\section{Additional Implementation Details}
+%\AG{Give the results of grid search on alpha for static residual.}
+
+\subsection{Architecture and training}
+The residual network R is a two-layer MLP, with a bottleneck dimension 512 and output dimension = 4096, the same as the token size of the LLM.
+The gating network G is also an MLP with the same bottleneck dimension, with the output being a single scalar value $\alpha$, constrained to be between 0 and 1 by a sigmoid activation function.
+% The final layer size is 1, and a sigmoid is applied to output between 0 and 1, so that $\alpha$ is a scalar.
+We train both of these components with all the other layers of the model, but they have a separate learning rate. We run grid search for the learning rate for these models, with the optimal settings given in \cref{tab:hyperparams}.
+
+\subsection{Variational Prompting.}
+For training the models on counting queries, we create prompt templates to prevent model overfitting on a single type of question structure.
+Specifically, for the \dataset~dataset, the annotations are in the form of (action, count) tuples. 
+We convert them to natural language queries, like the ones shown in~\cref{lst:prompt-templates}. 
+Each counting query is formatted into one of these hand-designed templates randomly to ensure diversity in the training set and to avoid model overfitting to a single prompt, which is essential to maintain the conversational ability of the model after training.
+% Some examples of these prompts are shown in \cref{fig:teaser} and \cref{fig:qualitative-examples} of the main paper. \AG{Give the set of all possible templates.}
+
+
+
+\lstset
+{
+    % This is the specific line to change for font size
+    basicstyle=\scriptsize\ttfamily, 
+    breaklines=true,                % Wraps long lines
+    frame=lines,                    % Use horizontal lines for a cleaner look
+    backgroundcolor=\color{gray!5}, % Adds a very faint background to stand out
+    captionpos=b,                   % Puts caption at the bottom
+    %xleftmargin=2em,                % Adds padding on the left
+    showstringspaces=false,          % Removes those weird 'u' symbols in spaces
+    label={lst:prompt-templates}
+}
+
+\begin{lstlisting}[language=Python, caption={List of prompt templates used for query-based repetition counting. <action> is a placeholder which is replaced by the relevant action according to the query, such as `pushups' or `jumping.' One of these templates is applied to every counting query at random to avoid prompt overfitting during training.}]
+
+prompt_templates = [
+    "How many repetitive <action> actions happen in the video?",
+    "Count the number of repetitive <action> actions in the video.",
+    "What is the total number of repetitive <action> actions in the video?",
+    "Identify the quantity of repeated <action> actions shown.",
+    "State the number of times <action> is performed here.",
+    "Report the frequency of <action> repetitions in this clip.",
+    "How often does <action> occur throughout the video?",
+    "List the total repetitions of <action> visible in this footage."
+]
+\end{lstlisting}
+
+
+\subsection{Parsing LLM outputs.}
+Unlike the regression based models currently used for video counting, LLMs output natural language text tokens.
+% In this section, we describe how we parse numbers from the natural language outputs of the LLM. 
+The responses from the models can be just a number, like 3, or a text sequence containing a number, like \texttt{twenty-five}. To extract the predicted number from such a response, we use a regular expression to check for digits in the response. If no digits are found, we detect keywords like `three', `twenty', `forty' etc. in the response. We also incorporate the functionality of detecting keywords like `hundred' or `thousand' in our script, which, along with the small unit-ten keywords, can parse any number written in English from 0 to 9,999. 
+However, in practice, all the model responses are below 100, and we observe that this script is able to parse numbers from all of the model responses.  
+%\AG{Give script??}
+
+
+%\newpage
+
+\input{tables/parsing-script}
+
+
+\subsection{Changes made to CountLLM.}
+\label{sec:supple-countllm-changes}
+% Changes made to count-llm, adapting it to query-based counting task (diff prompt). Also, new language decoder (internLM)
+% \AG{CountLLM sampled only 32 frames. We changed to 128.}
+% \AG{CountLLM used 64 learnable periodicity queries. This means regardless of length of video, only 64 'visual tokens!'. We changed it to 64x4 = 256. Basically, countllm was designed for fixed length, small videos. We needed to change it to use on larger videos.}
+
+% \AG{'bags' in countllm are the set of tokens which are attended to by the periodicity transformer. For each generated periodicity query, certain tokens are attended to above a threshold value. We choose this threshold by manually seeing the distribution of attention values over a few videos and choose 0.05 as the threshold which ensures a good diversity in the number of bags.
+% We filter out these tokens and put them in one 'bag'. We do this for all periodicity queries, merging overlapping bags as we proceed.}
+
+
+CountLLM~\cite{countllm} is a vision language model specially designed for the repetitive action counting (RAC) task. 
+Since the training code or model weights are not publicly available for the CountLLM model, we have to re-implement the model. 
+As a sanity check, we reproduce the model's results on the RepCount dataset - we achieve an MAE of 0.165 compared to the reported 0.162 in \cite{countllm}, showing that our re-implementation is sound.
+However, to use it for the query-based counting task on long videos, we make some changes to the model as described below.
+
+
+CountLLM was primarily designed to count the number of repetitions in short videos which contain a single action. As such, the prompt design in CountLLM also contains a general description of what a repetitive activity is.
+However, we focus on the query-based counting task in this work. This means that the input video contains lots of actions, and the model must count only the repetitions of the action specified in the query. 
+CountLLM does not support this by default. As such, we have to modify the prompt given to the model, to include the desired action which is supposed to be counted. 
+Since CountLLM has been designed for short RAC videos, it samples a fixed $n=32$ frames from the video. To better enable it to handle the longer videos in \dataset, we change this to $n=128$, consistent with the other models we use.
+Similarly, the original CountLLM used 64 learnable periodicity queries. Similar to $n$, we scale this by a factor of four to 256 periodicity queries. 
+Further, since the model is not trained on query-based counting tasks, we train the model on \dataset.
+
+Apart from making the above changes to adapt the method to the query based counting task for longer videos, we also upgrade the model's LLM decoder to the more recent InternLM2-7B~\cite{internlm2} instead of the older Vicuna-7B~\cite{vicuna2023}. 
+Similarly, we also upgrade the vision encoder to InternViT-300M-448px~\cite{internvit}, rather than the Swin Transformer used in the original work~\cite{countllm}. 
+
+
+Apart from these, we keep all remaining settings similar to the ones described in the paper. 
+We train all parameters of the linear projector and the periodicity transformer, and apply LoRA to the Video encoder and the LLM, using a rank $r=16$. The LLM's output format is standardized to a numeric format $[abcd,e,f]$ (E.g. $[0021, 0, 1]$) where abcd is a four-digit integer and e and f and start and end flags respectively~\cite{countllm}.
+We set the number of layers in the periodicity transformer to 12.
+Semantic-Aware alignment and Periodicity aware-alignment pretraining, using a CLIP text encoder~\cite{clip} is performed for the periodicity queries and periodicity transformer before the final instruction tuning on \dataset.
+
+
+
+%\AG{Similarities: LoRA. }
+
+\input{tables/hyperparams_table}
+
+
+
+\subsection{Hyperparameter search for static residual weight}
+In \cref{sec:ablations} of the main paper, we try a static residual variant of \approach~where there is no $G$ network to dynamically predict the query weight $\alpha$. Instead, $\alpha$ is treated as a fixed hyperparameter here.
+We try three values of $\alpha \in \{0.01, 0.05, 0.1\}$ and train separate models with these different hyperparameters. We observe that $\alpha = 0.05$ gives the best performance, which is the result reported in \cref{tab:enhancement-ablation} of the main paper.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\section{Failure cases}
+Here, we show some example failure cases of the model. Specifically, we analyze some examples using the \approach-enhanced InternVideo2.5 model. 
+We observe that the model can fail in situations where the video length is very large, or when the actions are being repeated a large number of times.
+Understanding of the whole video is required to accomplish a fine-grained counting task, and this can become very difficult if the length of the video increases. 
+Also, if the actions happen very close to each other, the model may miss some repetitions due to the way video frames are sampled - thus it is also likely to fail in higher count scenarios. We have shown some examples of these cases in \cref{fig:failure-cases}.
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\linewidth]{images/failure_cases.png}
+    \caption{Some example failure cases of \approach~with InternVideo2.5. We can see that the model may fail in the high-count range, or if the video is too long.}
+    \label{fig:failure-cases}
+\end{figure*}
+
+
+\section{LoRA and Mixed-data Finetuning}
+\label{sec:lora-mixed}
+
+\subsection{LoRA finetuning baselines}
+Throughout our experiments, we follow the finetuning method of the original backbone while training \approach, to remain consistent with each backbone's implementation. As detailed in \cref{tab:hyperparams}, this means LoRA for CountLLM and full finetuning for InternVideo2.5 and VideoChat-Flash. Thus, the CountLLM rows in \cref{tab:main}---both the vanilla finetuned and the \approach~versions---constitute LoRA experiments.
+
+In addition, we also finetune InternVideo2.5 with LoRA as a further baseline for comparison against \approach. This LoRA-finetuned baseline achieves an MAE of 0.82 on \dataset, compared to 0.51 MAE for the fully finetuned baseline, but retains general performance slightly better, achieving 61.1\% on Video-MME compared to 60.7\% for full finetuning.
+Thus, LoRA finetuning is slightly better at preserving general video understanding, but performs considerably worse on the target counting task. \approach~outperforms both the LoRA and the fully finetuned baselines.
+
+\subsection{Mixed-data finetuning}
+We chose not to finetune using a mix of counting and general video data, since we consider it less practical: requiring general video data alongside counting data to preserve general performance is a less desirable setting than what we target in this work.
+Notably, \approach~already retains general video understanding performance while being finetuned only on counting data, without requiring any mixed-data finetuning.
+
+
+\section{Additional experiments}
+
+% \subsection{Detailed results on Video-MME}
+% \input{tables/performance-retention-internvideo}
+% \input{tables/performance-retention-videochatflash}
+% \AG{Add some discussion. Talk about how original model suffers in counting the most. this is what motivated us to work on counting}
+
+
+
+\subsection{Evaluation on RepCount}
+
+\input{tables/repcount_eval}
+
+In this section, we evaluate our models on the traditional RAC dataset RepCount~\cite{transrac}. The results are shown in \cref{tab:repcount-eval}. 
+While other models have been trained specifically on RAC datasets, and they can perform well on counting in single-action videos, our models are more generalized and have been trained on the query-based counting task. 
+However, we observe that ETCounts can still improve performance over the base InternVideo2.5 model even for single action counting.
+%Thus, we observe that the SSM residual technique, when applied to InternVideo2.5, does not reach the same performance as specialized models on the single-action counting task. 
+
+
+\subsection{Zero-shot evaluation on OVR}
+\label{sec:ovr-eval}
+We also evaluate our model directly on the RAC dataset OVR~\cite{ovr}.
+\approach~achieves an MAE of 0.45 on OVR, compared to the SOTA OVRCounter's 0.39~\cite{ovr}.
+Note that our model has not been trained on OVR videos, and OVR is also a specialized RAC dataset containing few second long video clips.
+OVRCounter can be conditioned on text as well, but it has only been evaluated on the single-action dataset OVR.
+Due to lack of publicly available code, we are not able to evaluate its reasoning abilities on multi-action videos from \dataset.
+
+
+\subsection{Detailed evaluation on MVBench}
+
+
+\input{tables/performance-retention-mvbench}
+
+Like Video-MME, MVBench also contains different video understanding tasks.
+Apart from the general performance reported in the main paper, we perform task-wise evaluation of \approach~using the InternVideo2.5 backbone on this benchmark.
+We include these results in \cref{tab:perf-retention-mvbench-iv}.
+Similar to the trend observed in Video-MME, we can see that the \approach~ model can retain most of the performance of the original model, even after counting-specific retraining. 
+This further demonstrates the robustness and performance retention capabilities of our SSM framework.
+
+
+\subsection{Comparison with closed-source models}
+Closed source models like GPT-4o (55\%) and Gemini 1.5 Pro (60\%) lead on Video-MME counting~\cite{videomme} over ETCounts (45.28\% with VideoChat-Flash, from \cref{tab:task-wise-videomme}). 
+Note that these closed-source models are trained on massive, private datasets. Further, these models likely utilize $\sim$200B parameters compared to our 7B model.
+
+
+\subsection{Size of each bag $b$.}
+Recall from \cref{sec:ssm-computation} that token merging is done after grouping visual tokens into bags. 
+For InternVideo2.5, each of these bags consists of tokens from frames within a fixed `temporal span'. 
+For example, a temporal span of 4 means that tokens from 4 frames are `bagged' together. 
+For the InternVideo2.5 model, this temporal span can be changed during inference time.
+%In this section, we experiment with this temporal span in our SSM framework.
+This effectively lets us control the size of each bag, and thus the number of SSMs. A higher temporal span increases $T$ and reduces $B$ - yielding larger (but fewer) bags of tokens, yielding larger (but fewer) SSMs.
+% This analysis helps us determine the optimal ratio between the number and size of SSMs.
+From \cref{fig:temporal-span}, we can see that the right balance is achieved by a temporal span of 4 frames.
+Note that while \approach~can be used with any model, this analysis is model-specific to InternVideo2.5, because it groups tokens in a way which allows a flexible bag size.
+A model like CountLLM, for instance, which trains the periodicity transformer to output a fixed number of periodicity queries, does not allow such flexibility.
+However, this model-specific analysis is still insightful as it points towards the existence of an optimal ratio between the number and size of SSMs.
+% \AG{Talk about how this analysis is model-specific. Internvideo uses a non-model based grouping, so we can control this at inference time. Noute that countllm uses Transformer, so size of bag can not be controlled this easily.}
+
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=0.45\linewidth]{images/temporal_span_final.png}
+%     \caption{Effect of temporal span of token merging on our framework. A higher temporal span means fewer but larger SSMs, and vice versa. We observe that a temporal span of 4 frames provides the optimal balance between these two factors.}
+%     \label{fig:temporal-span}
+%     %\vspace{-3mm}
+% \end{figure}
+
+% \begin{figure}[ht] % 't' helps keep it at the top of the page
+%     \centering
+%     \begin{minipage}{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/temporal_span_eccv.png}
+%         \caption{Effect of temporal merging span. A higher temporal span means fewer but larger SSMs, and vice versa. We observe that 4 frames provides the optimal balance for \approach~on InternVideo2.5.
+%         %\AG{Re-draw}
+%         }
+%         \label{fig:temporal-span}
+%     \end{minipage}
+%     \hfill % This adds horizontal space between the two minipages
+%     \begin{minipage}{0.48\linewidth}
+%         \centering
+%         \includegraphics[width=\linewidth]{images/num_frames_eccv.png}
+%         \caption{Effect of number of frames sampled on \dataset~using InternVideo2.5 with \approach. Error plateaus after 128 frames.}
+%         \label{fig:num-frames}
+%     \end{minipage}
+%     \vspace{-4mm}
+% \end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{images/temporal_span_eccv.png}
+    \caption{Effect of temporal merging span. A higher temporal span means fewer but larger SSMs, and vice versa. We observe that 4 frames provides the optimal balance for \approach~on InternVideo2.5.}
+    \label{fig:temporal-span}
+    \vspace{-3mm} % Adjusted to match standard single-figure spacing
+\end{figure}
+
+\begin{figure}[t]
+    \centering
+    \includegraphics[width=\linewidth]{images/num_frames_eccv.png}
+    \caption{Effect of number of frames sampled on \dataset~using InternVideo2.5 with \approach. Error plateaus after 128 frames.}
+    \label{fig:num-frames}
+    \vspace{-3mm}
+\end{figure}
+
+
+\subsection{Effect of number of frames.}
+Recall that we sample a fixed $n$ frames from every video. 
+Here, we analyse model performance by varying $n$.
+The results are shown in \cref{fig:num-frames}. 
+We observe that too few frames are very limiting, and keep observing diminishing returns on increasing $n$.
+Interestingly, performance even drops slightly after a threshold. 
+Higher $n$ means more tokens, which increases the number of bags in InternVideo2.5. 
+This reduces the time frame each bag corresponds to, essentially decreasing the `field of view' of a bag (and thus, the SSM). We think this might be causing this increase in error after $n=128$.
+
+
+
+\subsection{Varying the number of sampled frames}
+In the main paper, we have performed error analysis by varying the number of frames sampled on \dataset. In \cref{fig:num_frames_videomme}, we perform the same analysis for the counting subset of Video-MME. 
+We observe a similar trend here; the counting error plateaus (or has only a minor reduction) after 128 frames.
+
+The fact that we get diminishing returns at the same number of frames for both Video-MME and \dataset~is interesting, considering the differences in the video lengths for these two benchmarks.
+\dataset~contains 3-4 minute long videos, and Video-MME contains videos between 2 minutes - 1 hour; as such, we would have expected the error to continue to reduce as we sample more frames in Video-MME. 
+Perhaps the number of videos which are long enough to benefit from more than 128 frames is low compared to the shorter videos, so the overall metric does not change much as we sample frames. 
+We verify this, and indeed, out of the total counting queries, only 18\% belong to `long' videos in Video-MME. This indicates that the skewed distribution of the counting queries toward shorter videos may be one reason for this plateau in performance. 
+%However, we point this out and leave it to future work to further investigate this issue.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.8\linewidth]{images/num_frames_videomme_eccv.png}
+    \caption{Counting error on the Video-MME counting subset by varying the number of sampled frames, for the InternVideo2.5 model with \approach.
+    %\AG{Re-draw this too, to make it consistent with main paper.}
+    }
+    \label{fig:num_frames_videomme}
+\end{figure}
+
+
+
+
+\subsection{Isolating the contribution of self-similarity}
+\label{sec:controls}
+The fusion ablation in \cref{tab:enhancement-ablation} of the main paper compares different ways of injecting SSM features (Concat, FiLM, Static Residual, Dynamic Residual), but all of these variants use the real SSM features. 
+To directly test whether our gains stem from the self-similarity content itself, rather than from the added parameter capacity of the residual network $R$ and gating network $G$, or from the residual/gating mechanism alone, we run additional control experiments with InternVideo2.5 on \dataset. 
+These experiments keep the architecture and parameter count of $R$ and $G$ identical to our full method---an addition of approximately 2M parameters, or $\sim$0.03\% of the 7B-parameter backbone.
+
+\textbf{Random SSM features.} We replace the SSM features fed into $R$ with random values sampled from the same distribution as the real SSM features, leaving the network architecture and parameter count unchanged. This isolates whether the gain comes from added network capacity rather than from the self-similarity content itself.
+
+\textbf{Random query embedding.} We replace the query embedding fed into $G$ with a random vector from the same distribution as the query embedding. In this experiment, we keep the SSM features passed through $R$, and the parameters and architecture of $G$ itself, identical to our full method.
+Since $G$'s output $\alpha$ no longer depends on any meaningful query information, this effectively yields a random gating factor, even though $G$'s parameters are still present and applied. 
+This isolates whether query-conditioned gating, independent of the SSM content, is responsible for the gain.
+
+Results are shown in \cref{tab:control-ablation}. Using random, non-SSM features (0.53 MAE) performs even worse than Vanilla Finetuning (0.51 MAE), despite having exactly the same additional parameter count as our full method---confirming that added capacity alone does not explain our gains, and can in fact hurt performance by adding noise for the model to contend with. 
+Using a random query embedding (0.46 MAE, with real SSM features passed through $R$) performs close to the Static Residual baseline (0.45 MAE), but considerably worse than our method with a query-conditioned gating factor (0.41 MAE)---confirming that gains are not attributable to the parameters introduced by the gating mechanism alone.
+Together, these controls show that both the self-similarity content captured by the SSM and the query-conditioned gating mechanism are necessary to achieve our best performance.
+
+\input{tables/control-ablation}
+
+
+\subsection{Extra compute cost}
+\label{sec:compute}
+For additional processing of the SSM and the query in \approach, we introduce two additional networks: 1) the residual network $R$ and 2) the gating network $G$. 
+These two networks combined add approximately 0.002B additional parameters, an increase of $\sim0.03\%$ for the 7B Video-LLMs we use. 
+This leads to an increase in peak GPU memory usage by 64MB in FP16. This is insignificant compared to the 22GB memory used by the 7B Video-LLMs during inference.
+As such, the increase in the compute cost is minimal as \approach~only introduces two lightweight networks in the Video-LLM pipeline.
+
+\textbf{SSM computation is not quadratic in the number of frames.} Computing an SSM for a bag of size $T$ involves a $T \times T$ self-similarity matrix, and so has a cost quadratic in $T$. However, this does not translate to a cost quadratic in the number of input frames or tokens. The bag size $T$ is fixed (e.g., determined by the temporal span for InternVideo2.5, see \cref{sec:backbone-specific-details}), independent of the total video length. Increasing the number of frames only increases the number of bags $B$, not the size $T$ of each bag. Since the cost of computing all SSMs scales as $B \times O(T^2)$ with $T$ fixed, the total SSM computation cost scales linearly, not quadratically, with the number of frames or tokens.
+
+%\AG{Expand upon this}
+
+
+
+

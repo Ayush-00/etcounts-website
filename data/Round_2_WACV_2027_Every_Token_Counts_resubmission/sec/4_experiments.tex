@@ -1,0 +1,196 @@
+\section{Analysis and Experiments}
+\label{sec:experiments}
+\input{tables/main-results}
+%\AG{TODO read here}
+
+
+\subsection{Experimental Setup}
+\label{sec:experimental-setup}
+
+\textbf{Other Benchmarks.} 
+In addition to \dataset, we evaluate our approach on the Video-MME and MVBench benchmarks.  
+Firstly, for detailed analysis on the counting task, we create a new evaluation subset called \textbf{Video-MME Count}, by taking the counting queries from Video-MME and removing the answer choices. 
+This forces the model to count naturally, rather than choose the closest option. Evaluating without giving answer choices also enables the use of counting-specific error metrics (like MAE) instead of accuracy.
+Note that Video-MME contains multi-step counting questions, which involve counting as well as reasoning.
+Beyond counting, we also evaluate on the full \textbf{Video-MME}~\cite{videomme} (900 videos, 2,700 queries) and \textbf{MVBench}~\cite{mvbench} (4,000 queries, 20 tasks) benchmarks to validate the performance on general video understanding tasks.
+
+
+
+
+% Describe the baseline - BL1, BL2? Or call them original and vanilla FT?
+% We experiment with three backbone VLMs - InternVideo2.5~\cite{internvideo}, VideoChat-Flash~\cite{videochatflash} and the counting-specific Count-LLM~\cite{countllm}. 
+% Since Count-LLM was designed for the single-action RAC task, and the code is not publicly available, we re-implement this model and make a few changes (listed in the appendix) to make it suitable for query-based counting.
+
+% Using each of these VLMs as a backbone, we develop two baselines - 1) The original model, which we use directly in a zero-shot setting for counting; and 2) A finetuned version of the model, which we train on~\dataset. 
+% Note that Count-LLM requires counting-specific training for its implementation, so baseline 1 is not applicable for this model.
+\textbf{Baselines and models.}
+We experiment with three Video-LLMs: InternVideo2.5~\cite{internvideo}, VideoChat-Flash~\cite{videochatflash}, and a re-implementation of Count-LLM~\cite{countllm}. 
+For each model, we compare the SSM-enhanced version against: (1) the \textbf{Original Model} (zero-shot evaluation) and (2) \textbf{Vanilla Finetuning} (the model finetuned on Q-Count).
+Apart from SSM-related changes described in \cref{sec:method}, we keep all other finetuning and inference settings same as the original models' public implementations.
+We have to re-implement Count-LLM to adapt it to the task of query-based counting on longer videos.
+We follow all the settings described in the paper~\cite{countllm} (with changes described in the appendix).
+Note that the zero-shot baseline is not applicable to Count-LLM, as it requires task-specific training.
+
+\textbf{Metrics.}
+We evaluate counting performance using four metrics: Mean Absolute Error (MAE), Off-by-One Error (OBOE), Off-by-Zero Error (OBZE), and Root Mean Squared Error (RMSE). 
+Consistent with other RAC approaches~\cite{repnet_clarification, transrac}, we normalize MAE by the ground truth count. However, RMSE is not normalized. Thus, the counting metrics each give a different perspective on correctness, and are not to be compared with each other. 
+For evaluating multiple-choice QA tasks, we use accuracy. 
+To measure the drop in general VideoQA performance after counting-specific finetuning, we explicitly compute $\Delta$, which is the change in accuracy on Video-MME after finetuning compared to before. 
+A method which retains general performance after counting-specific finetuning will have  $\Delta \approx 0$.  
+Additional details are included in the appendix. 
+
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=\linewidth]{images/qualitative_successes.png}
+    \vspace{-6mm}
+    \caption{Qualitative examples showing counting performance. Examples from \dataset~and Video-MME are shown on the left and right respectively. Note that the counting queries refer to only small sections of the video and not the entire content.
+    %\AG{Rename to ETCounts}
+    %A model must identify the desired object/action to be counted and correctly count it to answer the query.
+    }
+    \label{fig:qualitative-examples}
+    \vspace{-1mm}
+\end{figure*}
+
+
+\vspace{-3mm}
+\subsection{Main results}
+%\vspace{-2mm}
+Our main results are summarized in \cref{tab:main}. 
+We observe that \approach~can improve counting in different backbones.
+\cref{tab:task-wise-videomme}, and the `Video-MME General' columns in \cref{tab:main} confirm that this improvement comes without sacrificing general capabilities ($\Delta \approx 0$), unlike Vanilla finetuning.
+We think this is because of the residual nature of our approach - residual correction for domain adaptation is known to retain source domain performance~\cite{rg-gait, residual_correction2}.
+
+\approach~generally improves counting metrics over baselines. 
+RMSE/OBZE fluctuate slightly in a few cases.
+We think that MAE is more informative here since RMSE is sensitive to outliers, and OBZE gives the same penalty to an error of 3 and 100.
+Consistent improvements in MAE/OBOE, and overall average improvements in all metrics show that ETCounts can count better than the baselines.
+
+% Interestingly, adding SSM information to InternVideo2.5 actually slightly improves performance on Video-MME yielding a $\Delta > 0$.
+% This shows that perhaps the SSM information can be helpful in other queries as well, like \texttt{Which team scored more goals?}, where counting is a sub-task of the overall query.  
+%However, the amount of such queries is not very high in Video-MME and so this behavior is not apparent in VideoChat-Flash.
+
+% We also evaluate on MVBench~\cite{mvbench}.
+\textbf{MVBench evaluation}. 
+The original InternVideo2.5 model achieves 73.6\%, and 
+the \approach-enhanced version achieves a similar 73.4\%, showing that general performance is retained while improving counting.
+Detailed results on MVBench~\cite{mvbench} are in the appendix.
+
+\textbf{CountLLM discussion.}
+We observe that Count-LLM is a counting-specific model unable to perform general video tasks. 
+This is probably because of the periodicity queries and a periodicity transformer architecture, as well as the training strategy which constrains the output to purely numeric responses like \texttt{[0021, 0, 1]}. 
+As a result, we are unable to evaluate this model on general VQA tasks.
+
+\input{tables/video-mme-task-wise}
+
+
+
+% Our method is able to retain performance on the other tasks in the Video-MME benchmark, which we verify by computing task-wise and overall accuracy on Video-MME. \AG{Talk about how vanilla FT does not retain performance - you already have a model  which overfits to counting task!}
+
+% \input{tables/performance-retention-internvideo}
+
+
+
+
+
+
+\subsection{Analysis and Ablations}
+%\AG{TODO read from here}
+\label{sec:ablations}
+%We conducted several analyses and ablations to gain insights into the developed method. 
+We describe our ablations and analyses here, along with more details about previously mentioned experiments. 
+Unless stated otherwise, all of these are performed with \approach~with InternVideo2.5 on \dataset.
+
+\textbf{Why target Token-Merging?}
+In \cref{sec:intro}, we discussed a diagnostic experiment which points towards token-merging being one of the causes of lower counting performance in existing Video-LLMs. We provide the details here.
+
+We took the original InternVideo2.5 model and modified its inference to reduce merging to 25\% of the original. 
+%Note that this leads to a 4X increase in the number of visual tokens. 
+To accommodate the resulting 4X increase in tokens in our GPU, we sample $n=32$ (opposed to the usual $n=128$) frames from the input video and evaluate this model on the Video-MME Count set.
+With $n=32$ frames, the original model achieves 22.3\% accuracy and the modified `less-merging' version achieves 31.7\%. 
+% Note that both these experiments sample $n=32$ frames from the video. 
+Taking it a step further, we remove token merging entirely. To balance the increase in tokens, we further reduce $n=8$. Even with less video frames, the `no-merging' model achieves 24.4\% accuracy which is higher than the original model's 22.3\% with $n=32$.
+Note that these runs have the exact same token count.
+The fact that reducing token merging can improve counting performance, with the same token count, hints that token merging may be one of the causes for poor counting in Video-LLMs.
+%This motivates us to improve token merging and design the self-similarity framework.
+
+
+
+\textbf{Effect of dynamic weighting.}
+In our proposed method, we use a gating network $G$ to compute the residual weighting factor $\alpha$ dynamically for each query $q$. 
+% This gating network is needed to output the weight depending on the extent the query needs the information in the SSM's repetition features. 
+\cref{tab:enhancement-ablation} compares a version of the model without this gating network - a `Static Residual' version, where the weight $\alpha$ is a fixed hyperparameter determined by grid search (see appendix). 
+We observe that having a dynamic weight dependent on the query performs better than a static weight.
+
+
+\textbf{Token Enhancement Method.}
+We use residual correction to combine the SSM information with the visual tokens.
+In this section, we experiment with different methods for fusing information from these two modalities. 
+\textbf{Concat} feature fusion refers to simple concatenation of these two feature into a single vector and using an MLP to project this back to the token dimension. Concatenation and linear projection is a common technique to fuse two types of information~\cite{occ_aware, concat3, mimicgait}.  
+\textbf{FiLM}, or Feature-wise Linear Modulation~\cite{film}, is another method developed for feature fusion in visual reasoning. 
+It consists of feature-wise affine transformations, where one feature acts as conditioning and the other feature is enhanced with this information using MLPs.
+The results of using both of these fusion techniques on our task are summarized in \cref{tab:enhancement-ablation}, and we observe that residual token enhancement performs better than these. 
+
+%\input{tables/enhancement-method}
+
+
+%3. Arch of gating/residual networks.
+\textbf{SSM feature bottleneck.}
+We experiment with different bottleneck dimensions $d_b$ of the SSM feature in \cref{tab:bottleneck-dim}.
+Recall that $d_b$ is the size of the compressed SSM feature, controlling the amount of information the network can extract from the SSM. 
+We observe that $d_b$ = 256 yields a smaller representation of the SSM which might be insufficient; and increasing $d_b$ does not help after a point as a larger SSM feature could be too confusing for the model. 
+
+\input{tables/bottleneck-dim}
+\input{tables/enhancement-method}
+
+\textbf{Effect of Q-Count training on general video understanding.}
+As mentioned in \cref{sec:dataset}, finetuning Video-LLMs on traditional RAC datasets can lead to forgetting of general video understanding capabilities.
+% can improve performance on that dataset but lead to a drop in performance on general video understanding. 
+Specifically, finetuning InternVideo2.5 on RepCount reduced the Video-MME performance from 62.7\% to 54.2\% - a drop of 8.5 points. 
+%This motivated us to create \dataset.
+However, finetuning on \dataset~instead caused this number to become 60.7\%, a drop of just 2 points.
+This indicates that the longer and diverse videos in \dataset~help the model preserve more of its general capabilities compared to RAC datasets.
+However, performance still dropping 
+%60.7\% is still a drop compared to the original 62.7\%, 
+indicates that the dataset is not the only reason for forgetting--motivating us to design the self-similarity framework.  %\AG{Refine. Too verbose?}
+
+
+
+
+
+
+
+% Denser sampling achieves diminishing returns at the cost of higher compute, thus, we sample 128 frames in our main experiments. 
+%\AG{Do the same with VideoMME?} 
+
+% \begin{figure}
+%     \centering
+%     \includegraphics[width=0.45\linewidth]{images/num_frames.png}
+%     \caption{Effect of number of frames sampled from the video, on \dataset~using the SSM-enhanced InternVideo2.5 model. Error plateaus after 128 frames. 
+%     %\AG{Should we include the Video-MME plot here too? -- In Supple}
+%     \AG{Combine two figures in same line.}
+%     \AG{Draw better plots, please. These look very simple. Make the titles consistent!}
+%     }
+%     \label{fig:num-frames}
+%     %\vspace{-3mm}
+% \end{figure}
+
+
+
+% \subsection{Analysis}
+
+% 1. What kind of values do the dynamic weights take?
+
+
+%For the 7B models we experiment on, this translates to 0.03\% additional parameters. %for handling the SSM and dynamic weighting computations.
+
+
+
+\vspace{-2mm}
+
+
+
+% \paragraph{Qualitative visualizations, failure cases}
+
+
+

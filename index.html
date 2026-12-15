@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  
+  <title>Every Token Counts: A Self-Similarity based Framework for Counting in Video-LLMs - Ayush Gupta, Yan Li, Srinivas Parthasarathy, Jim Thomas</title>
+  <meta name="title" content="Every Token Counts: A Self-Similarity based Framework for Counting in Video-LLMs - Ayush Gupta, Yan Li, Srinivas Parthasarathy, Jim Thomas">
+  <meta name="description" content="ETCounts is a self-similarity based framework with dynamic residual correction that improves fine-grained counting in Video-LLMs while preserving general video reasoning performance, evaluated on the newly curated Q-Count dataset, Video-MME, and MVBench.">
+  <meta name="keywords" content="video counting, Video-LLMs, self-similarity matrix, token merging, token reduction, Q-Count, residual correction, repetitive action counting, computer vision, AI, WACV 2027">
+  <meta name="author" content="Ayush Gupta, Yan Li, Srinivas Parthasarathy, Jim Thomas">
+  <meta name="robots" content="index, follow">
+  <meta name="language" content="English">
+  
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="ETCounts Project Page">
+  <meta property="og:title" content="Every Token Counts: A Self-Similarity based Framework for Counting in Video-LLMs">
+  <meta property="og:description" content="ETCounts leverages pre-merge token self-similarity matrices and query-conditioned dynamic residual correction to reduce Video-LLM counting error by up to 60% while preserving general video understanding.">
+  <meta property="og:url" content="https://ayush-00.github.io/etcounts-website">
+  <meta property="og:image" content="https://ayush-00.github.io/etcounts-website/static/images/social_preview.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ETCounts - Every Token Counts Research Preview">
+  <meta property="article:published_time" content="2026-12-01T00:00:00.000Z">
+  <meta property="article:author" content="Ayush Gupta">
+  <meta property="article:section" content="Research">
+  <meta property="article:tag" content="Video-LLMs">
+  <meta property="article:tag" content="Video Counting">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@YOUR_TWITTER_HANDLE">
+  <meta name="twitter:creator" content="@YOUR_TWITTER_HANDLE">
+  <meta name="twitter:title" content="Every Token Counts: A Self-Similarity based Framework for Counting in Video-LLMs">
+  <meta name="twitter:description" content="ETCounts leverages pre-merge token self-similarity matrices and query-conditioned dynamic residual correction to reduce Video-LLM counting error by up to 60% while preserving general video understanding.">
+  <meta name="twitter:image" content="https://ayush-00.github.io/etcounts-website/static/images/social_preview.png">
+  <meta name="twitter:image:alt" content="ETCounts - Every Token Counts Research Preview">
+
+  <meta name="citation_title" content="Every Token Counts: A Self-Similarity based Framework for Counting in Video-LLMs">
+  <meta name="citation_author" content="Gupta, Ayush">
+  <meta name="citation_author" content="Li, Yan">
+  <meta name="citation_author" content="Parthasarathy, Srinivas">
+  <meta name="citation_author" content="Thomas, Jim">
+  <meta name="citation_publication_date" content="2027">
+  <meta name="citation_conference_title" content="Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)">
+  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/YOUR_ARXIV_ID.pdf">
+  
+  <meta name="theme-color" content="#2563eb">
+  <meta name="msapplication-TileColor" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://ajax.googleapis.com">
+  <link rel="preconnect" href="https://documentcloud.adobe.com">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net">
+
+  <title>Every Token Counts (ETCounts) - Ayush Gupta et al. | WACV 2027</title>
+  
+  <link rel="icon" type="image/x-icon" href="static/images/approach.png">
+  <link rel="apple-touch-icon" href="static/images/approach.png">
+  
+  <link rel="stylesheet" href="static/css/bulma.min.css">
+  <link rel="stylesheet" href="static/css/index.css">
+  
+  <link rel="preload" href="static/css/bulma-carousel.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/bulma-slider.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="static/css/fontawesome.all.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <link rel="preload" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  
+  <noscript>
+    <link rel="stylesheet" href="static/css/bulma-carousel.min.css">
+    <link rel="stylesheet" href="static/css/bulma-slider.min.css">
+    <link rel="stylesheet" href="static/css/fontawesome.all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/jpswalsh/academicons@1/css/academicons.min.css">
+  </noscript>
+  
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <script defer src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+  <script defer src="https://documentcloud.adobe.com/view-sdk/main.js"></script>
+  <script defer src="static/js/fontawesome.all.min.js"></script>
+  <script defer src="static/js/bulma-carousel.min.js"></script>
+  <script defer src="static/js/bulma-slider.min.js"></script>
+  <script defer src="static/js/index.js"></script>
+  
+</head>
+<body>
+
+  <button class="scroll-to-top" onclick="scrollToTop()" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-chevron-up"></i>
+  </button>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="hero-body">
+        <div class="container is-max-desktop">
+          <div class="columns is-centered">
+            <div class="column has-text-centered">
+              <h1 class="title is-1 publication-title">Every Token Counts: A Self-Similarity based Framework for Counting in Video-LLMs</h1>
+              <div class="is-size-5 publication-authors">
+                <span class="author-block">
+                  <a href="https://ayush-00.github.io/" target="_blank">Ayush Gupta</a><sup>1,2,3*</sup>,</span>
+                <span class="author-block">
+                  <a href="#" target="_blank">Yan Li</a><sup>3</sup>,</span>
+                <span class="author-block">
+                  <a href="#" target="_blank">Srinivas Parthasarathy</a><sup>3</sup>,</span>
+                <span class="author-block">
+                  <a href="#" target="_blank">Jim Thomas</a><sup>3</sup></span>
+              </div>
+
+              <div class="is-size-5 publication-authors">
+                <span class="author-block"><sup>1</sup>Capital One, <sup>2</sup>Johns Hopkins University, <sup>3</sup>Amazon<br>WACV 2027</span>
+              </div>
+              <div class="is-size-6 publication-authors">
+                <span class="author-block"><sup>*</sup>Work done as an intern at Amazon.</span>
+              </div>
+
+              <div class="column has-text-centered">
+                <div class="publication-links">
+                  <span class="link-block">
+                    <a href="static/pdfs/ETCounts_WACV_2027.pdf" target="_blank"
+                    class="external-link button is-normal is-rounded is-dark">
+                    <span class="icon">
+                      <i class="fas fa-file-pdf"></i>
+                    </span>
+                    <span>Paper</span>
+                  </a>
+                </span>
+
+                <span class="link-block">
+                  <a href="https://github.com/Ayush-00/YOUR_ETCOUNTS_REPO" target="_blank"
+                  class="external-link button is-normal is-rounded is-dark">
+                  <span class="icon">
+                    <i class="fab fa-github"></i>
+                  </span>
+                  <span>Code &amp; Q-Count</span>
+                </a>
+              </span>
+
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/YOUR_ARXIV_ID" target="_blank"
+                class="external-link button is-normal is-rounded is-dark">
+                <span class="icon">
+                  <i class="ai ai-arxiv"></i>
+                </span>
+                <span>arXiv</span>
+              </a>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- Optional Video Presentation Section (Uncomment when YouTube video is ready)
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Video Presentation</h2>
+        <div class="publication-video">
+          <iframe src="https://www.youtube.com/embed/YOUR_VIDEO_ID" 
+                  title="YouTube video player" 
+                  frameborder="0" 
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                  allowfullscreen>
+          </iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+-->
+
+<section class="section hero is-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Abstract</h2>
+        <div class="content has-text-justified">
+          <p>
+            Video-LLMs have emerged as powerful tools for video understanding, but they still struggle with fine-grained tasks like counting. Simple fine-tuning on counting data improves this, however it comes at a cost of general video understanding performance. To address this, we propose <strong>ETCounts</strong>, a method which leverages self-similarity to capture local fine-grained counting information. We inject this into the model using a dynamic residual correction framework to preserve general video reasoning performance. We evaluate this approach on our curated counting dataset <strong>Q-Count</strong>, featuring longer videos and multiple actions per video as opposed to current single-action repetitive counting datasets. Experiments on Q-Count, Video-MME and MVBench show that our approach reduces counting error by up to 60% while maintaining effectiveness on other tasks.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column">
+        <h2 class="title is-3">Motivation</h2>
+        <div class="content">
+          <p>
+            Counting objects or action repetitions is a core skill required for comprehensive video understanding—not only as a standalone task, but also as a building block for multi-step reasoning (e.g., counting people and plates at a dinner table to determine if enough plates are set out). While specialized regression models excel on short, single-action clips, they lack general video reasoning capabilities. Conversely, Video-LLMs excel at general reasoning but perform poorly on fine-grained counting.
+          </p>
+          <p>
+            We identify two key challenges behind this gap:
+          </p>
+          <ul>
+            <li><strong>Information Loss from Token Reduction:</strong> To fit long videos within LLM context limits, Video-LLMs compress visual tokens via token merging or reduction. While this preserves high-level semantics, it discards fine-grained repetitive details needed for accurate counting.</li>
+            <li><strong>Catastrophic Forgetting from Naive Fine-Tuning:</strong> Directly fine-tuning Video-LLMs on specialized repetitive action counting (RAC) datasets improves counting error, but causes a substantial drop in general video reasoning performance (e.g., dropping InternVideo2.5 accuracy on Video-MME from 62.7% to 54.2%).</li>
+          </ul>
+          <div class="has-text-centered" style="margin-top: 1.5rem;">
+            <!-- TODO: Replace with Fig. 1 from paper (static/images/teaser.png) -->
+            <img src="static/images/teaser.png" alt="Teaser showing ETCounts answering a query-based pushup counting question across a long multi-action video using Self-Similarity Matrices" loading="lazy"/>
+          </div>
+          <p class="has-text-centered"><em>Given a long video containing multiple activities and a query relevant to only specific segments, ETCounts leverages pre-merge self-similarity matrices to generate accurate counts while preserving general video understanding capabilities.</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section hero is-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column">
+        <h2 class="title is-3">Methodology</h2>
+        <div class="content">
+          <p>
+            <strong>ETCounts</strong> is a model-agnostic framework that recovers fine-grained repetition cues lost during visual token reduction and selectively injects them back into the merged representations without disrupting general reasoning:
+          </p>
+          <ul>
+            <li><strong>Pre-Merge Self-Similarity Matrices (SSMs):</strong> Visual tokens from the video encoder are grouped into <em>B</em> local bags prior to token merging. Within each bag, we compute a token-level cosine self-similarity matrix <em>S<sub>b</sub></em> before tokens are compressed, capturing local spatio-temporal repetition patterns that would otherwise be lost.</li>
+            <li><strong>Residual Token Enhancement:</strong> A lightweight residual network <em>R</em> maps each compressed SSM <em>S<sub>b</sub></em> into a residual feature <em>f<sub>b</sub></em> matching the token embedding dimension, which is added to the merged visual tokens via residual correction.</li>
+            <li><strong>Query-Conditioned Dynamic Weighting:</strong> A two-layer MLP gating network <em>G</em> inspects the mean-pooled text query <em>q</em> and predicts a soft scalar gate &alpha; &isin; (0, 1) via sigmoid activation. This ensures SSM features are injected strongly for counting queries (&alpha; &rarr; 1) while remaining suppressed for non-counting general VQA queries (&alpha; &rarr; 0), adding only ~2M parameters (~0.03% of a 7B backbone).</li>
+          </ul>
+          <div class="has-text-centered" style="margin-top: 1.5rem;">
+            <!-- TODO: Replace with Fig. 2 from paper (static/images/approach.png) -->
+            <img src="static/images/approach.png" alt="Overview of the ETCounts architecture showing pre-merge Self-Similarity Module and query-conditioned Token Enhancement" loading="lazy"/>
+          </div>
+          <p class="has-text-centered"><em>Overview of ETCounts: Self-Similarity Matrices (SSMs) are computed on grouped visual tokens before token merging and selectively re-injected into merged tokens via the query-conditioned Token Enhancement module.</em></p>
+
+          <div class="has-text-centered" style="margin-top: 1.5rem;">
+            <!-- TODO: Replace with Fig. 3 from paper (static/images/residual_framework.png) -->
+            <img src="static/images/residual_framework.png" alt="Residual integration framework with Residual Network R and Gating Network G" loading="lazy"/>
+          </div>
+          <p class="has-text-centered"><em>The dynamic residual integration framework: Residual network R extracts counting cues from each SSM, modulated by query-dependent gate &alpha; from gating network G before residual addition.</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Q-Count Dataset</h2>
+    <div class="content">
+      <p>
+        Existing repetitive action counting (RAC) datasets consist of short (10–20s) clips featuring a single isolated action. To evaluate counting in realistic, long-form settings, we curate <strong>Q-Count</strong> (Query-based Counting):
+      </p>
+      <ul>
+        <li><strong>Multi-Action Long Videos:</strong> Constructed by stitching together target action clips and distractor clips from RepCount with random transitions and pauses, requiring models to localize, identify, and sum repetitions of only the queried action while ignoring distractors.</li>
+        <li><strong>Dataset Scale &amp; Diversity:</strong> Contains <strong>3,466 videos</strong> (404 test videos) averaging <strong>200.3 seconds</strong> (up to 289s / nearly 5 minutes), with an average of 9.1 clips and 8.8 distinct action types per test video, and ground-truth counts spanning 0 to 32 repetitions.</li>
+      </ul>
+      <div class="has-text-centered" style="margin-top: 1.5rem;">
+        <!-- TODO: Replace with Fig. 4 from paper (static/images/qcount_stats.png) -->
+        <img src="static/images/qcount_stats.png" alt="Statistics and histograms of action counts, video lengths, and clip counts in Q-Count" loading="lazy"/>
+      </div>
+      <p class="has-text-centered"><em>Dataset statistics for Q-Count: Distributions of ground-truth action counts, total video durations, and constituent clip counts across 3,466 videos.</em></p>
+    </div>
+  </div>
+</section>
+
+<section class="section hero is-light">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Results</h2>
+    <div class="content">
+      <p>
+        We evaluate ETCounts across three Video-LLM backbones—<strong>InternVideo2.5</strong>, <strong>VideoChat-Flash</strong>, and <strong>CountLLM</strong>—on Q-Count, Video-MME (both the open-ended Video-MME Count subset and full general VQA benchmark), and MVBench.
+      </p>
+      <ul>
+        <li><strong>Substantial Counting Error Reduction:</strong> On Q-Count, ETCounts reduces normalized MAE by <strong>61%</strong> over the original InternVideo2.5 model (from 1.05 to <strong>0.41</strong>) and by <strong>49%</strong> over original VideoChat-Flash (from 0.83 to <strong>0.42</strong>), while also outperforming vanilla fine-tuning across all backbones.</li>
+        <li><strong>Zero General Reasoning Degradation (&Delta; &approx; 0):</strong> While vanilla fine-tuning degrades full Video-MME accuracy by -2.0% on InternVideo2.5 and -5.7% on VideoChat-Flash, ETCounts retains or improves general performance (<strong>63.2%</strong> / &Delta; = +0.5% on InternVideo2.5; <strong>63.3%</strong> / &Delta; = -0.2% on VideoChat-Flash), and maintains <strong>73.4%</strong> accuracy on MVBench (vs. 73.6% original).</li>
+      </ul>
+
+      <div class="has-text-centered" style="margin-top: 1.5rem;">
+        <!-- TODO: Replace with Table 1 screenshot or rendered image (static/images/results_table1.png) -->
+        <img src="static/images/results_table1.png" alt="Main quantitative results table comparing ETCounts against original and vanilla fine-tuned baselines on Q-Count, Video-MME Count, and Video-MME General" loading="lazy"/>
+      </div>
+      <p class="has-text-centered"><em>Quantitative comparison across backbones on Q-Count, Video-MME Count, and general Video-MME. ETCounts consistently lowers counting error (MAE, OBZE, OBOE, RMSE) while preserving general VQA accuracy (&Delta; &approx; 0).</em></p>
+
+      <div class="has-text-centered" style="margin-top: 1.5rem;">
+        <!-- TODO: Replace with Fig. 5 from paper (static/images/qualitative_examples.png) -->
+        <img src="static/images/qualitative_examples.png" alt="Qualitative comparison on Q-Count and Video-MME showing ETCounts accurately counting actions and objects" loading="lazy"/>
+      </div>
+      <p class="has-text-centered"><em>Qualitative examples from Q-Count (left) and Video-MME (right): ETCounts accurately counts queried events even when they span small fractions of long videos.</em></p>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container is-max-desktop">
+    <h2 class="title is-3">Analysis &amp; Ablation Studies</h2>
+    <div class="content">
+      <p>
+        We perform extensive ablations using InternVideo2.5 on Q-Count to validate each component of ETCounts:
+      </p>
+      <ul>
+        <li><strong>Dynamic vs. Static Residual &amp; Fusion Methods:</strong> Dynamic query-conditioned residual correction (<strong>0.41 MAE</strong>) outperforms Static Residual weighting (0.45 MAE), as well as standard feature fusion alternatives such as FiLM (0.63 MAE) and Concatenation + MLP (0.64 MAE).</li>
+        <li><strong>Isolating SSM &amp; Gating Contributions:</strong> Replacing real SSMs with random features of identical parameter count degrades MAE to 0.53 (worse than vanilla fine-tuning's 0.51), and replacing query embeddings with random vectors drops MAE to 0.46—confirming that both pre-merge SSM structure and query-conditioned gating drive the gains.</li>
+        <li><strong>SSM Bottleneck &amp; Bag Granularity:</strong> A bottleneck dimension of <em>d<sub>b</sub> = 512</em> (0.41 MAE) outperforms 256 (0.50) and 1024 (0.43), while a temporal merging span of 4 frames provides the optimal balance between SSM granularity and temporal coverage.</li>
+      </ul>
+
+      <div class="columns is-vcentered" style="margin-top: 1.5rem;">
+        <div class="column has-text-centered">
+          <!-- TODO: Replace with Table 3, Table 4, and Table 8 summary image (static/images/ablation_tables.png) -->
+          <img src="static/images/ablation_tables.png" alt="Ablation results for fusion methods, bottleneck dimensions, and control experiments" loading="lazy"/>
+          <p class="has-text-centered"><em>Ablations on token enhancement fusion strategies, SSM bottleneck dimension d<sub>b</sub>, and random-feature control experiments.</em></p>
+        </div>
+        <div class="column has-text-centered">
+          <!-- TODO: Replace with Fig. 8 / Fig. 9 from paper (static/images/ablation_plots.png) -->
+          <img src="static/images/ablation_plots.png" alt="Effect of temporal merging span and number of sampled frames on Q-Count error" loading="lazy"/>
+          <p class="has-text-centered"><em>Effect of temporal merging span (optimal at 4 frames) and sampled frame count n (plateaus at n = 128) on Q-Count.</em></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Optional Poster Section (Uncomment when poster PDF is ready)
+<section class="section hero is-light">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered has-text-centered"> 
+      <div class="column is-four-fifths">
+        <h2 class="title is-3">Poster</h2>
+        <div class="content">
+          <iframe src="static/pdfs/ETCounts_Poster.pdf" width="100%" height="700px" style="border:1px solid #ddd;">
+          </iframe>
+          <p class="mt-2">
+            <a href="static/pdfs/ETCounts_Poster.pdf" class="button is-link" download>
+              <span class="icon is-small">
+                <i class="fas fa-download"></i>
+              </span>
+              <span>Download Poster</span>
+            </a>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+-->
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <div class="bibtex-header">
+      <h2 class="title">BibTeX</h2>
+      <button class="copy-bibtex-btn" onclick="copyBibTeX()" title="Copy BibTeX to clipboard">
+        <i class="fas fa-copy"></i>
+        <span class="copy-text">Copy</span>
+      </button>
+    </div>
+    <pre id="bibtex-code"><code>@inproceedings{Gupta2027ETCounts,
+  title={Every Token Counts: A Self-Similarity based Framework for Counting in Video-LLMs},
+  author={Gupta, Ayush and Li, Yan and Parthasarathy, Srinivas and Thomas, Jim},
+  booktitle={Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year={2027}
+}</code></pre>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content">
+          <p>
+            This page was built using the <a href="https://github.com/eliahuhorwitz/Academic-project-page-template" target="_blank">Academic Project Page Template</a> which was adopted from the <a href="https://nerfies.github.io" target="_blank">Nerfies</a> project page.
+            You are free to borrow the source code of this website, we just ask that you link back to this page in the footer. <br> This website is licensed under a <a rel="license" href="http://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative
+            Commons Attribution-ShareAlike 4.0 International License</a>.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+  </main>
+</body>
+</html>

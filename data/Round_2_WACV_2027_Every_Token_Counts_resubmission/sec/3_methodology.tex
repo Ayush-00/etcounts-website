@@ -1,0 +1,355 @@
+
+
+
+
+
+
+
+
+
+
+\section{Methodology}
+\label{sec:method}
+
+
+% \begin{figure*}[t]
+%     \centering
+%     \includegraphics[width=0.8\linewidth]{images/framework_highlighted.png}
+%     \caption{Overview of our method\footnotemark. 
+%     Regular token merging/reduction reduces the number of tokens, but loses fine-grained information. Thus, we compute self-similarity matrices (SSMs) before token reduction, and re-inject this into the tokens through $\tau$. This makes the tokens aware of counting relevant repetition information, improving performance.}
+%     \label{fig:framework}
+%     \vspace{-3mm}
+% \end{figure*}
+
+
+
+% \AG{Footnote doesnt work yet}
+% \footnotetext{Note that in some Video-LLMs, token reduction happens within the connector (e.g. Q-Former in~\cite{videollama}, periodicity transformer in~\cite{countllm}. So the connector* module is optional in the figure.}
+
+
+
+
+
+
+\textbf{Overview.}
+Given a video $\mathbf{V}$ and a text query $q$, our task is to generate a natural language response to $q$.
+Token-reduction may lead to information loss, which can affect performance on fine-grained tasks like counting.
+To address this, \approach~first computes self-similarity matrices (SSMs) from the entire set of tokens before reduction, through a Self-Similarity Module.
+After token reduction, a Token Enhancement Module $\tau$ re-integrates the SSM information back into the tokens to yield enhanced tokens $\mathcal{\hat{V}}$.
+$\tau$, conditioned on $q$, allows the model to selectively incorporate SSM features based on $q$. 
+Finally, $\mathcal{\hat{V}}$ and $q$ are fed into a language decoder $\mathcal{D}$. 
+An overview is shown in \cref{fig:framework}. We describe the method in detail below.
+
+% Place this IMMEDIATELY after the \end{figure*} environment
+\footnotetext{Note that in some Video-LLMs, token reduction happens within the connector (e.g. Q-Former in~\cite{videollama}, periodicity transformer in~\cite{countllm}. So the connector* module is optional in the figure.}
+
+
+%\AG{TODO read from here}
+\subsection{Video Encoder and Token Reduction/Merging}
+\label{sec:video-enc-and-merging}
+%\AG{Non-Block token merging - can our approach be used there?}
+%\AG{Re-read}
+Given an input video $\mathbf{V}$ with $N$ frames,
+%$\{\mathbf{f}_i\}_{i=1}^N$
+the video encoder $\mathcal{E_V}$ samples a subset of $n$ frames and computes a set of visual tokens.
+Generally, $\mathcal{E_V}$ is a CLIP-like encoder~\cite{clip}.
+The visual tokens are grouped into $B$ bags, each with $T$ tokens 
+\footnote{For simplicity, this description assumes the same number of tokens $T$ in each bag, however, some models may have a distinct $T_b$ for each bag $b$.}.
+We denote the grouped tokens as $\mathbf{V}_\text{enc} = \{\mathbf{v}_1, \mathbf{v}_2, \dots, \mathbf{v}_B\}$, where each $\mathbf{v}_b \in \mathbb{R}^{T \times d_t}$ represents the $T$ tokens in the $b^{th}$ bag, and $d_t$ is the token dimension.
+The $T$ tokens within each bag $\mathbf{v}_b$ are merged into a smaller set of $t$ tokens, denoted by 
+%\mathbf{\hat{v}}_b = \{\mathbf{\hat{v}}_{b,1}, \mathbf{\hat{v}}_{b,2}, ...,\mathbf{\hat{v}}_{b,t}\}$
+$\mathbf{\hat{v}}_b \in \mathbb{R}^{t \times d_t}$
+through a token reduction operation.
+%This is generally used to reduce redundancy in the high number of very similar visual tokens. %, which is fairly common in longer videos where nearby frames are visually similar.
+
+
+
+%-------------------------------------------------------------
+%\AG{Redundant now. Remove.}
+% There is a large diversity in the specific techniques used for token reduction in Video-LLMs. For example,~\cite{chatunivi} uses a DPC-KNN based approach for token reduction, while \cite{internvideo} uses spatio-temporal similarity based merging. \cite{videollama} uses a Q-Former to aggregate tokens, while \cite{countllm} uses a periodicity transformer to achieve the same task. \cite{videochatflash} uses a hierarchical compression (HiCo) technique based on nearest neighbors to reduce the number of tokens.
+
+As discussed in \cref{sec:rel-works}, a lot of different techniques exist for token reduction, with the common goal of reducing the redundancy in the visual tokens. 
+%It is important to note that tokens are not grouped together based on physical proximity alone, as it might appear from~\cref{fig:framework}.
+We observe that all these approaches have an implicit grouping of some kind, and we name these groups as `bags' for convenience of explanation. 
+Thus, even though different token reduction methods differ into how they create the groups and how they actually reduce the number of tokens, the `grouping into bags' framework described above is a general abstraction over all these techniques.
+%, which can describe any token reduction operation.
+For example, in~\cite{videochatflash}, the k-nearest neighbor clusters in the token hierarchy which are going to be compressed together represent the tokens in the same `bag'. 
+In~\cite{countllm}, all the tokens attended to by the periodicity transformer while generating a particular periodicity query represent tokens in the same `bag'.
+More backbone-specific details are included in Appendix \cref{sec:backbone-specific-details}.
+For the sake of brevity, and to abstract model-specific details, we shall use the term `token merging' to denote all these token reduction methods going forward.
+%\AG{Rename token merging as token reduction everywhere? CHECK. Or maybe say that whenever we say 'token merging', it refers to any of these forms of token reduction. For brevity.}
+
+
+% -------------------+++++++++++++++++++==================================
+\iffalse
+\AG{ROUGH work:}
+Token-merging may be implemented differently in different Video-LLMs, but the net outcome is the same - a reduction in the number of visual tokens by merging the semantically similar ones~\cite{similarity_token_merging, internvideo, videochatflash}. 
+`Similar' tokens are generally defined as those with a high cosine similarity~\cite{similarity_token_merging}.
+
+
+\AG{Talk about how other non-block merging methods fit in this.}
+This merging preserves high-level semantic information, but inevitably leads to the loss of fine-grained repetitive details that may be crucial for accurate counting.
+
+\AG{Give examples of how diff models implement token reduction. Say that our approach can work with any, and the term 'blocks' is a general term used for convenience of explanation. }
+
+Give example that VCF uses Hierarchical ToMe. Iv uses ?? tome. COuntlLM uses ?? tome. kNN based merging can be seen as 'blocks', clustering based techniques of chatunivi can be seen as blocks (one cluster is a block)
+
+ChatUniVI - kNN clustering based, spatio-temporal merging.
+VideoLLaMA uses Q-Former to aggregate tokens. Attention operation is a weighted sum, which means token reduction. 
+CountLLM uses periodicity transformer to reduce large number of tokens into a fixed number of tokens.
+InternVideo uses spatio temporal token merging. 
+VCF uses Hierarchical compression - a 'bag' may not be consecutive tokens.
+
+
+
+USE THE TERM TOKEN-REDUCTION! 
+\fi
+
+
+% We denote the final sequence of merged visual tokens as $\mathbf{V}_\text{enc} = \{\mathbf{v}_1, \mathbf{v}_2, \dots, \mathbf{v}_B\}$, where each $\mathbf{v}_b \in \mathbb{R}^{t \times d_t}$ represents the $t$ tokens in the $b$-th bag, and $d_t$ is the token size.
+
+
+\subsection{Self-Similarity Matrix Computation}
+\label{sec:ssm-computation}
+
+%\AG{Shorten}
+Self Similarity Matrices (SSMs) have been a popular tool for video understanding and video counting~\cite{ssm1, ssm2, repnet}.
+% In the context of counting, \cite{repnet} utilize SSMs to count repetitions in the video.
+The idea is that repetitions of a particular action look visually similar, which can be captured in an SSM generated from frame-level visual features.
+We introduce this concept to Video-LLMs, to capture \emph{token-level} similarities and prevent information loss from token merging.
+
+Recall from \cref{sec:video-enc-and-merging} that tokens within each bag $\mathbf{v}_b$ are merged to reduce the bag size from $T$ to $t$ tokens.
+Crucially, \textit{before} this merging operation is done, we compute an SSM $\mathbf{S}_b \in \mathbb{R}^{T \times T}$ for each bag of $T$ tokens. 
+Specifically, for each bag $\mathbf{v}_b = \{\mathbf{v}_{b,1}, \mathbf{v}_{b,2}, \dots, \mathbf{v}_{b,T}\}$, we compute an SSM $\mathbf{S}_b$ where each element $\mathbf{S}_b[i,j]$ represents the cosine similarity between the $i^{th}$ and $j^{th}$ tokens of the $b^{th}$ bag:
+
+\begin{equation}
+\mathbf{S}_b[i,j] = \frac{\mathbf{v}_{b,i} \cdot \mathbf{v}_{b,j}}{\|\mathbf{v}_{b,i}\| \|\mathbf{v}_{b,j}\|}
+\end{equation}
+
+where ($\cdot$) represents the vector dot product. Doing this for all the $B$ bags of tokens yields a sequence of $B$ SSMs, denoted by $\mathcal{S} = \{\mathbf{S}_1, \mathbf{S}_2, \dots, \mathbf{S}_B\}$. 
+Since each $\mathbf{S}_b$ is computed before the token merging operation, it captures the self-similarity structure of the visual tokens within the local spatio-temporal context of each bag \textit{before} merging. 
+
+% \AG{Elaborate on why SSM will help - now model knows which frames were similar before merging was done. Do you really need to distinguish yourself from repnet? it should be obvious}
+We think that this self-similarity structure contains useful repetition information. 
+Specifically, $\mathcal{S}$ captures which tokens were similar to each other \emph{before} they were merged together. 
+Intuitively, through the SSMs, the model can become aware about the similarity distribution of the tokens in the pre-merged state and thus infer the positions of similar tokens.
+We think that this extra information, which would have otherwise been lost, helps the model in counting. 
+
+While this method and the use of SSMs has been inspired by previous work~\cite{repnet, repnet_clarification}, recall that our formulation computes token-level self-similarity as opposed to frame-level self-similarity. 
+The specific spatio-temporal location each token corresponds to depends upon the architecture of $\mathcal{E_V}$, but in general, each token represents only part of a frame. 
+Thus, one SSM may not give a full picture of the video as in previous works~\cite{repnet}. Thus, we construct the full structure $\mathcal{S}$ and use it to re-inject count information back into the tokens, which we describe next.
+
+
+% This self-similarity information is crucial for understanding repetitive patterns and counting events in the video~\cite{repnet, repnet_clarification}.
+% %\YL{Expand}
+
+
+% These SSMs are used to improve the token representations through the token enhancement module.
+
+
+%\AG{TODO from here}
+\subsection{Token Enhancement}
+
+% After the video encoder has produced the sequence of merged visual tokens and the corresponding sequence of SSMs $\{\mathbf{S}_1, \mathbf{S}_2, \dots, \mathbf{S}_B\}$, the next step is to enhance the visual tokens by integrating the SSM information.
+
+The primary goal of the token enhancement module $\tau$ is to selectively incorporate the fine-grained temporal information captured by $\mathcal{S}$
+back into the merged visual tokens $\mathbf{\hat{v}_b}$, to generate enhanced tokens $\mathcal{\hat{V}}_b$.
+This re-insertion of information needs to be done in a way which boosts counting performance \emph{without} compromising other video understanding tasks. 
+To achieve this, we propose residual token enhancement with dynamic weighting.%, which are described below.
+%\AG{Maybe just describe dynamic residual directly?}
+
+
+\begin{figure} % {r} for right side, {l} for left
+    \vspace{-3mm}
+    \centering
+    \includegraphics[width=0.40\textwidth]{images/dynamic_residual_correct_notations.png}
+    \caption{The residual integration framework. The SSM is compressed into a feature $f_b$, which is scaled by a dynamic weight $\alpha$ computed from the query. This information is added to the token $\mathbf{\hat{v}}$ to improve counting without disrupting the general performance. 
+    % \AG{COrrect the notation!!}
+    }
+    \vspace{-3mm}
+    \label{fig:residual-integration}
+\end{figure}
+
+\textbf{Residual token enhancement.}
+Inspired by previous works on domain adaptation~\cite{rg-gait, residual_correction2, resnet}, we use the idea of residual correction to enhance the tokens. 
+%We enhance $\mathbf{\hat{v}_b}$ by using $\mathbf{S}_b$ as a `correction' feature, 
+We use a residual network $R$ to map the $b^{th}$ SSM $\mathbf{S}_b$ to a residual feature $\mathbf{f}_b$:
+
+\begin{align}
+\mathbf{f}_{b} &= R(\mathbf{S}_b) %\\
+           % &= \text{MLP}_2(\text{ReLU}(\text{MLP}_1(\text{Pool}(\text{Conv}(\mathbf{S}))))))
+\end{align}
+
+where $\mathbf{f}_{b} \in \mathbb{R}^{d_t}$ is the same shape as the tokens $\mathbf{\hat{v}}_b$. 
+$R$ consists of a pooling layer, followed by two feed-forward layers with a hidden dimension $d_b$. 
+$\mathbf{f}_{b}$ contains counting-relevant information from the SSM, used to enhance the visual tokens $\mathbf{\hat{v}_b}$ through residual addition: 
+% This information is inserted into the merged tokens $\mathbf{\hat{v}_b}$ through residual addition, as:
+% It is then scaled by a weighting factor $\alpha$ and added to the original visual token $\mathbf{v}$ to obtain the enhanced token $\hat{\mathbf{v}}$:
+
+\begin{equation}
+\hat{\mathcal{V}_b} = \mathbf{\hat{v}_b} + \alpha \, \mathbf{f}_b
+\label{eqn:residual-add}
+\end{equation}
+
+Here, $\hat{\mathcal{V}_b} \in \mathbb{R}^{t \times d_t}$ are the enhanced visual tokens, and $\alpha \in \mathbb{R}$ is a weighting factor for residual correction~\cite{rg-gait}.
+Note that this operation is applied to tokens of each bag $b$ independently.
+This allows the model to incorporate the SSM information into visual tokens to improve counting.
+
+
+
+
+
+
+\textbf{Dynamic Weighting.}
+In \cref{eqn:residual-add}, $\alpha$ controls the amount of SSM information flowing into $\hat{\mathcal{V}}_b$.
+Instead of keeping it fixed, we dynamically vary $\alpha$ conditioned on the query.
+The idea is that counting-relevant queries need more SSM information in the tokens, but this extra information might be distracting for general video understanding. 
+For this, we employ a gating network $G$ that uses the tokenized text query $q$ to dynamically compute $\alpha$, as:
+
+\begin{equation}
+    \alpha = sigmoid(G(m(q)))
+\end{equation}
+
+where $G$ is a two-layer MLP, and $m$ represents a mean-pool operation on the query tokens $q$.
+A sigmoid function is used to ensure $\alpha \in \{0, 1\}$.
+% It learns to predict the appropriate weighting factor $\alpha$ for each input query. 
+We observe that keeping $G$ a two layer MLP is sufficient enough to estimate a soft `counting intent' within $q$.
+This dynamic weighting approach allows the model to selectively include the SSM information only when it is beneficial.
+The method is shown in \cref{fig:residual-integration}.
+%\AG{Are more details about R and G relevant here? Maybe not.}
+
+
+
+
+
+
+
+
+\subsection{Connector, LLM and Training}
+
+Finally, the SSM-enhanced tokens $\{\mathcal{\hat{V}}_b | b \in \{1, B\}\}$ are passed through the remaining components of the Video-LLM as usual; namely the connector\footnote{If an additional connector exists - see note on \cref{fig:framework}} and the LLM. 
+We do not make any assumptions about the architecture of these components, and demonstrate our method's effectiveness with multiple backbone Video-LLM architectures. 
+% However, generally, the visual tokens are first passed through a connector which maps them to the language domain, and then through an LLM text decoder to generate the output. 
+Unless specified otherwise, we perform full finetuning of the Video-LLM and the additionally introduced $R$ and $G$ networks. We try to keep all training settings the same as the original implementation of the backbone Video-LLMs.
+More model-specific details are given in the appendix. 
+%about training are given in \cref{sec:experiments}. \AG{Which model specific details?}
+
+% By improving the visual tokens with self-similarity information, the model is able to better understand repetitive patterns and temporal structure in the video, leading to more accurate counting responses without compromising performance on other tasks.
+
+
+
+
+
+
+\subsection{Implementation Details}
+%\AG{Add more info. here or appendix. Rewrite completely.}
+We try our approach with different Video-LLM architectures~\cite{internvideo, videochatflash, countllm}. 
+Unless otherwise specified, we train the original Video-LLM with the settings provided in the official implementations.
+For example, for InterVideo2.5, the initial learning rate is 2e-6 for the vision encoder, and 1e-5 for the LLM and the connector. 
+Token Dropout is enabled, and temporal merging span is set to 4 for InternVideo2.5.
+The $R$ and $G$ networks are trained with different initial learning rates, determined by grid search to be 5e-5.
+We use the cosine learning rate scheduler with a warmup ratio of 0.03.
+%  \AG{Specify which for which model.}
+% For the residual and gating networks, we run a grid search for the optimal learning rate for both the models.
+We downsample the SSMs using maxpooling to preserve the maximum similarity values, and flatten them before passing them to the residual network $R$.
+We sample a fixed number of frames $n$ = 128 from the video for consistency across models.
+We train and evaluate our models on 8x NVIDIA A100 40GB GPUs.
+More implementation details for other models are provided in the appendix.
+
+
+\section{\dataset~Dataset}
+\label{sec:dataset}
+% \AG{Need to improve on flow - the above described method may or may not improve performance - we need a better dataset to evaluate this.}
+
+% \AG{Maybe we can have the existing counting datasets insufficient experiment here.}
+
+\textbf{Why create a new dataset?}
+Existing pretraining datasets for Video-LLMs usually do not contain a dedicated category for counting tasks.
+Specialized counting datasets exist, like repetitive action counting (RAC)~\cite{ovr, transrac, ucfrep, repnet, grad_curl_repeat}. 
+% While some prior work has explored repetitive action counting (RAC)~\cite{ovr, repcount, ucfrep, countix}, 
+However, these are limited in scope - typically consisting of short video clips (10-20s) focused on a single repetitive activity such as \texttt{pushups} or \texttt{jumping jacks}.
+We observed that training Video-LLMs on RAC datasets is usually  insufficient for general video understanding. 
+We finetuned InternVideo2.5~\cite{internvideo} on RepCount~\cite{transrac}. 
+This improved the Mean Absolute Error (MAE) on RepCount from 1.03 to 0.51, the performance on the more general Video-MME benchmark dropped from 62.7\% to 54.2\%. 
+
+We hypothesize that the short and highly specialized nature of the videos in RAC datasets like RepCount may be one of the factors responsible for this drop.
+These datasets contain short clips of a single action, whereas natural videos like those in Video-MME are longer (upto an hour) and contain a diverse set of events.
+To this end, we create a new video counting dataset called \dataset, where we combine multiple short clips taken from RAC datasets. 
+In \cref{sec:ablations}, we show that training on \dataset~can help prevent the performance drop on general video queries to some extent.
+First, we describe the dataset below. 
+
+
+
+% Further, RAC datasets are not suitable for reasoning based counting, as they are meant for counting repetitions in short video clips with just a single activity.
+
+% \subsection{\dataset}
+% To address this gap, we introduce \textbf{\dataset}, a novel dataset designed to improve the reasoning-based counting abilities of VLMs.
+% Through this dataset, we explicitly introduce the task of \textit{query-based counting}, where a model must count only specific actions/objects depending on the query, and avoid counting actions irrelevant to the query.
+% This is in contrast to the narrow focus of RAC datasets, which just aim to count repetitions in single-action videos. \dataset~features longer, more complex videos containing multiple activities, better reflecting the rich, unconstrained nature of real-world videos.
+
+
+
+
+
+
+\begin{figure*}[t]
+    \centering
+    \includegraphics[width=0.98\linewidth]{images/dataset_stats_straight.png}
+    \caption{Some statistics about the videos in \dataset. Total duration refers to the whole combined video, and clips refer to the individual constituent clips used to construct the full video.
+    The histograms show the distribution of the total action repetitions, video lengths and the number of clips for different videos. 
+    We can see that most videos are constructed by combining 8-12 constituent clips, resulting in videos where the action of interest is repeated from 0 to 32 times.
+    %\AG{Rearrange in one line}
+    }
+    \label{fig:data_stats_only}
+    \vspace{-4mm}
+\end{figure*}
+
+
+
+
+
+
+\textbf{Construction and Task description.}
+\dataset~stands for Query-based counting.
+It features videos with a diverse variety of actions created by stitching together multiple small video clips.
+Specifically, long videos are constructed by joining together clips from the RepCount~\cite{transrac} dataset. Examples are shown in \cref{fig:teaser} and \cref{fig:qualitative-examples}.
+
+
+To construct a video in \dataset, we randomly choose an `action of interest' from the action classes in RepCount, and sample some videos of this class. Next, we sample a set of `distractor' videos belonging to other action classes.
+All the sampled video clips are shuffled and merged into a single long video, where each individual clip is shown one after the other.
+The task setup is to count the repetitions of the action of interest while ignoring the distractors.
+
+For example, a video may contain multiple instances of a person doing pushups, jumping jacks and pullups.
+But the query would be to count just the number of pushups in the video--we call this \textit{query-based counting}. 
+Counting among these distractors is more challenging than traditional RAC, as the model must first recognize the action, match it with the query, and decide whether to count the repetitions.
+Since the same action can appear multiple times in a video, the model must count all instances and add them up to get the final answer, adding a further layer of complexity.
+
+
+
+
+\textbf{Statistics.} In total, the dataset contains 3466 videos with an average length of 200 seconds, going up to almost 300 seconds (5 minutes).
+The test set of \dataset, similarly built from the test set of RepCount without any overlap with the training set, consists of 404 videos with the same average length of 200 seconds. Each video in the test set consists of 8.8 different actions on average. Some statistics about the dataset are given in~\cref{fig:data_stats_only}.
+Additional details about the dataset are included in the appendix.
+
+%The general subset consists of 1724 videos with an average length of 150 seconds.  
+
+
+\textbf{Discussion.}
+%\AG{Rename section?}
+Note that on the surface, videos in \dataset~look similar to clips from RepCount - since the source of the content is the same. 
+But the complexity of the videos in \dataset~is greatly increased due to the presence of multiple actions done by multiple actors, and also by the drastic increase in the length of the videos from a few seconds to almost upto 5 minutes. 
+Additionally, \dataset~introduces the more challenging task of \textit{query-based} counting, where a model must count only specific events in the video.
+This is different from RAC datasets like RepCount, where the task is to count all the repetitions of the only activity happening in the clip.
+We think that the query-based counting task is more suitable for  evaluating a Video-LLM's counting ability; hence, we use \dataset~to evaluate our models.
+For completeness, we also provide results on the original RepCount in the appendix.
+%\AG{Stress more why this is a good dataset for EVAL}
+
+
+~\dataset~is similar in structure to the dataset used in \cite{multi-repcount}. However, \cite{multi-repcount} describes a different task setup, providing an exemplary video in the query. Our task setup does not assume this availability, with the queried action specified only in text.
+Moreover, we are unable to use the dataset from~\cite{multi-repcount} since it has not been released yet.
+
+
+ 
+
+
+

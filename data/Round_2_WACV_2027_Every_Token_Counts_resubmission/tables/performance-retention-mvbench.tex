@@ -1,0 +1,40 @@
+% \usepackage{graphicx}
+
+
+\begin{table*}
+\centering
+\resizebox{0.5\linewidth}{!}{%
+\begin{tabular}{c|cc}
+\textbf{Task Type}        & \textbf{\approach} & \textbf{InternVideo2.5}  \\ 
+\hline
+egocentric\_navigation    & 38.00                 & 39.00                    \\
+object\_shuffle           & 41.75                 & 40.72                    \\
+action\_localization      & 47.34                 & 44.68                    \\
+fine\_grained\_action     & 46.00                 & 45.00                    \\
+action\_count             & 66.84                 & 65.82                    \\
+state\_change             & 69.70                 & 69.70                    \\
+moving\_direction         & 73.71                 & 74.23                    \\
+character\_order          & 75.52                 & 75.52                    \\
+action\_prediction        & 73.66                 & 75.81                    \\
+unexpected\_action        & 76.00                 & 77.50                    \\
+counterfactual\_inference & 84.97                 & 84.97                    \\
+object\_interaction       & 82.26                 & 85.48                    \\
+action\_sequence          & 85.79                 & 85.79                    \\
+moving\_count             & 86.36                 & 85.86                    \\
+scene\_transition         & 93.00                 & 92.00                    \\
+action\_antonym           & 91.50                 & 92.00                    \\
+object\_existence         & 93.97                 & 94.47                    \\
+moving\_attribute         & 95.92                 & 96.43                    \\ 
+\hline
+\textbf{Overall}          & \textbf{73.39}        & \textbf{73.65}          
+\end{tabular}
+}
+\caption{
+\label{tab:perf-retention-mvbench-iv}
+Task-wise performance analysis on MVBench~\cite{mvbench} benchmark, using the InternVideo2.5 model with \approach. Our method is still able to retain performance across different tasks on this new benchmark even after counting specific training.
+%, and the residual integration framework does not affect performance significantly.
+Note that similar to the full Video-MME evaluation, all the queries in MVBench are multiple-choice questions. This includes the counting queries. 
+%\AG{Should we include MVBench in main paper?}
+}
+
+\end{table*}

@@ -1,0 +1,143 @@
+% % \usepackage{graphicx}
+
+
+% \begin{table}
+% \centering
+% \resizebox{\linewidth}{!}{%
+% \begin{tabular}{cccc}
+% Method               & MAE (↓) & OBOE  & Off by one accuracy (↑)  \\
+% \textbf{CountLLM}             & \textbf{0.162}   & \textbf{0.361} & \textbf{0.639}                    \\
+% Original Internvideo & 1.03    & 0.81  & 0.19                     \\
+% Vanilla finetuning   & 0.51    & 0.74  & 0.26                     \\
+% SSM Dynamic residual & 0.42    & 0.6   & 0.4                     
+% \end{tabular}
+% }
+% \caption{
+% \label{tab:repcount-eval}
+% Evaluation of our method on the RepCount~\cite{repcount} dataset. We use the InternVideo2.5 model in these results. The numbers in bold are the reported results using the CountLLM~\cite{countllm} model, which is trained specifically on the specialized RepCount videos to count repetitions when only one action is present in the video. On the contrary, the other models here are more general and can perform query-based counting as well.
+% }
+% \end{table}
+
+% \usepackage{graphicx}
+
+
+% \begin{table}
+% \centering
+% \resizebox{0.75\linewidth}{!}{%
+% \begin{tabular}{c|c|c}
+% Method               & \textbf{MAE (↓)} & \textbf{OBOE(↓)}  \\ 
+% \hline
+% \textbf{CountLLM *}  & \textbf{0.162}   & \textbf{0.361}    \\ 
+% \hline
+% Original Internvideo & 1.03             & 0.81              \\
+% Vanilla finetuning   & 0.51             & 0.74              \\
+% SSM Residual         & 0.42             & 0.6              
+% \end{tabular}
+% }
+% \caption{
+% \label{tab:repcount-eval}
+% Evaluation of our method on the RepCount~\cite{repcount} dataset. We use the InternVideo2.5 model in these results. The numbers in bold are the reported results using the original CountLLM~\cite{countllm} model, which is trained specifically on the specialized RepCount videos to count repetitions when only one action is present in the video. On the contrary, the other models here are more general and can perform query-based counting as well.
+% \AG{Add results of other regression based models too!}
+% }
+% \end{table}
+
+
+
+% % \usepackage{graphicx}
+
+
+% \begin{table}
+% \centering
+% \resizebox{0.9\linewidth}{!}{%
+% \begin{tabular}{c|cc}
+% \textbf{Method}         & \textbf{MAE (↓)} & \textbf{OBOE (↓)}  \\ 
+% \hline
+% RepNet~\cite{repnet}                  & 0.995            & 0.013              \\
+% Context~\cite{context}                 & 0.879            & 0.155              \\
+% Sight and Sound~\cite{siandso}         & 0.732            & 0.196              \\
+% TransRAC~\cite{transrac}                & 0.443            & 0.291              \\
+% Full~\cite{li2023full_counting}                    & 0.41             & 0.327              \\
+% MFL~\cite{mfl}                     & 0.384            & 0.386              \\
+% ESCounts~\cite{ESCounts}                & 0.213            & 0.563              \\
+% \textbf{CountLLM}~\cite{countllm}       & \textbf{0.162}   & \textbf{0.361}     \\ 
+% \hline
+% Original Internvideo2.5~\cite{internvideo} & 1.03             & 0.81               \\
+% Vanilla finetuning      & 0.51             & 0.74               \\
+% SSM Residual            & 0.42             & 0.6               
+% \end{tabular}
+% }
+% \caption{
+% \label{tab:repcount-eval}
+% Evaluation of RAC methods on the RepCount~\cite{transrac} dataset. We use the InternVideo2.5 model when reporting our results. 
+% All of the models in the upper part of the table are trained specifically on the original RepCount videos for the for the single-action counting task. On the contrary, the models in the lower part of the table are more general-purpose models which can be used for the query-based counting and other tasks on complex videos with multiple actions.
+% % The numbers in bold are the reported results using the original CountLLM~\cite{countllm} model, which is trained specifically on the specialized RepCount videos to count repetitions when only one action is present in the video. On the contrary, the other models here are more general and can perform query-based counting as well.
+% % \AG{Add results of other regression based models too!}
+% }
+% \end{table}
+
+
+
+% \usepackage{graphicx}
+
+
+% \begin{table}
+% \centering
+% \resizebox{\linewidth}{!}{%
+% \begin{tabular}{c|cc}
+% \textbf{Method}      & \textbf{MAE (↓)} & \textbf{OBO accuracy (↑)}  \\ 
+% \hline
+% Context              & 0.879            & 0.155                      \\
+% Sight and Sound      & 0.732            & 0.196                      \\
+% TransRAC             & 0.443            & 0.291                      \\
+% Full                 & 0.410             & 0.327                      \\
+% MFL                  & 0.384            & 0.386                      \\
+% RepNet               & 0.33             & 0.533                       \\
+% ESCounts             & 0.213            & 0.563                      \\
+% \textbf{CountLLM}    & \textbf{0.162}   & \textbf{0.639}             \\ 
+% \hline
+% Original Internvideo & 1.03             & 0.19                       \\
+% Vanilla finetuning   & 0.51             & 0.26                       \\
+% SSM Dynamic residual & 0.42             & 0.40                       
+% \end{tabular}
+% }
+% \caption{
+% \label{tab:repcount-eval}
+% Evaluation of RAC methods on the RepCount~\cite{repcount} dataset. We use the InternVideo2.5 model when reporting our results. 
+% All of the models in the upper part of the table are trained specifically on the original RepCount videos for the for the single-action counting task. On the contrary, the models in the lower part of the table are more general-purpose models which can be used for the query-based counting and other tasks on complex videos with multiple actions.
+% }
+% \end{table}
+
+
+% \usepackage{color}
+% \usepackage{graphicx}
+
+
+\begin{table}
+\centering
+\resizebox{0.9\linewidth}{!}{%
+\begin{tabular}{c|cc}
+\textbf{Method}                                       & \textbf{MAE (↓)}                                   & \textbf{OBO accuracy (↑)}                           \\ 
+\hline
+\textcolor[rgb]{0.502,0.502,0.502}{Context~\cite{ucfrep}}           & \textcolor[rgb]{0.502,0.502,0.502}{0.879}          & \textcolor[rgb]{0.502,0.502,0.502}{0.155}           \\
+\textcolor[rgb]{0.502,0.502,0.502}{Sight and Sound~\cite{siandso}}   & \textcolor[rgb]{0.502,0.502,0.502}{0.732}          & \textcolor[rgb]{0.502,0.502,0.502}{0.196}           \\
+\textcolor[rgb]{0.502,0.502,0.502}{TransRAC~\cite{transrac}}          & \textcolor[rgb]{0.502,0.502,0.502}{0.443}          & \textcolor[rgb]{0.502,0.502,0.502}{0.291}           \\
+\textcolor[rgb]{0.502,0.502,0.502}{Full~\cite{li2023full_counting}}              & \textcolor[rgb]{0.502,0.502,0.502}{0.41}           & \textcolor[rgb]{0.502,0.502,0.502}{0.327}           \\
+\textcolor[rgb]{0.502,0.502,0.502}{MFL~\cite{mfl}}               & \textcolor[rgb]{0.502,0.502,0.502}{0.384}          & \textcolor[rgb]{0.502,0.502,0.502}{0.386}           \\
+\textcolor[rgb]{0.502,0.502,0.502}{RepNet~\cite{repnet}}            & \textcolor[rgb]{0.502,0.502,0.502}{0.33}           & \textcolor[rgb]{0.502,0.502,0.502}{0.53}            \\
+\textcolor[rgb]{0.502,0.502,0.502}{ESCounts~\cite{ESCounts}}          & \textcolor[rgb]{0.502,0.502,0.502}{0.213}          & \textcolor[rgb]{0.502,0.502,0.502}{0.563}           \\
+\textbf{\textcolor[rgb]{0.502,0.502,0.502}{CountLLM~\cite{countllm}}} & \textbf{\textcolor[rgb]{0.502,0.502,0.502}{0.162}} & \textbf{\textcolor[rgb]{0.502,0.502,0.502}{0.639}}  \\ 
+\hline
+InternVideo2.5                                        & 1.03                                               & 0.19                                                \\
+Vanilla finetuning                                    & 0.51                                               & 0.26                                                \\
+\textbf{\approach~(ours)}                         & \textbf{0.42}                                      & \textbf{0.4}                                       
+\end{tabular}
+}
+\caption{
+\label{tab:repcount-eval}
+Evaluation of RAC methods on the RepCount~\cite{transrac} dataset. 
+We use the InternVideo2.5 model when reporting our results. 
+All of the models in the upper part of the table, shown in gray, are trained on the original RepCount videos specifically for the single-action counting task. 
+On the contrary, the models in the lower part of the table are more general-purpose models which can be used for the query-based counting and other tasks on complex videos with multiple actions.
+}
+\end{table}
+
