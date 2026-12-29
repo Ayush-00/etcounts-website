@@ -42,7 +42,7 @@
   <meta name="citation_author" content="Thomas, Jim">
   <meta name="citation_publication_date" content="2027">
   <meta name="citation_conference_title" content="Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)">
-  <meta name="citation_pdf_url" content="https://arxiv.org/pdf/YOUR_ARXIV_ID.pdf">
+  <meta name="citation_pdf_url" content="https://arxiv.org/abs/2612.28588">
   
   <meta name="theme-color" content="#2563eb">
   <meta name="msapplication-TileColor" content="#2563eb">
@@ -139,7 +139,7 @@
               </span>
 
               <span class="link-block">
-                <a href="https://arxiv.org/abs/YOUR_ARXIV_ID" target="_blank"
+                <a href="https://arxiv.org/abs/2612.28588" target="_blank"
                 class="external-link button is-normal is-rounded is-dark">
                 <span class="icon">
                   <i class="ai ai-arxiv"></i>
@@ -282,13 +282,13 @@
 
       <div class="has-text-centered" style="margin-top: 1.5rem;">
         <!-- TODO: Replace with Table 1 screenshot or rendered image (static/images/results_table1.png) -->
-        <img src="static/images/results_table1.png" alt="Main quantitative results table comparing ETCounts against original and vanilla fine-tuned baselines on Q-Count, Video-MME Count, and Video-MME General" loading="lazy"/>
+        <img src="static/images/etcounts_results.png" alt="Main quantitative results table comparing ETCounts against original and vanilla fine-tuned baselines on Q-Count, Video-MME Count, and Video-MME General" loading="lazy"/>
       </div>
       <p class="has-text-centered"><em>Quantitative comparison across backbones on Q-Count, Video-MME Count, and general Video-MME. ETCounts consistently lowers counting error (MAE, OBZE, OBOE, RMSE) while preserving general VQA accuracy (&Delta; &approx; 0).</em></p>
 
       <div class="has-text-centered" style="margin-top: 1.5rem;">
         <!-- TODO: Replace with Fig. 5 from paper (static/images/qualitative_examples.png) -->
-        <img src="static/images/qualitative_examples.png" alt="Qualitative comparison on Q-Count and Video-MME showing ETCounts accurately counting actions and objects" loading="lazy"/>
+        <img src="static/images/qualitative_successes.png" alt="Qualitative comparison on Q-Count and Video-MME showing ETCounts accurately counting actions and objects" loading="lazy"/>
       </div>
       <p class="has-text-centered"><em>Qualitative examples from Q-Count (left) and Video-MME (right): ETCounts accurately counts queried events even when they span small fractions of long videos.</em></p>
     </div>
@@ -311,12 +311,12 @@
       <div class="columns is-vcentered" style="margin-top: 1.5rem;">
         <div class="column has-text-centered">
           <!-- TODO: Replace with Table 3, Table 4, and Table 8 summary image (static/images/ablation_tables.png) -->
-          <img src="static/images/ablation_tables.png" alt="Ablation results for fusion methods, bottleneck dimensions, and control experiments" loading="lazy"/>
-          <p class="has-text-centered"><em>Ablations on token enhancement fusion strategies, SSM bottleneck dimension d<sub>b</sub>, and random-feature control experiments.</em></p>
+          <img src="static/images/token_enhancement_ablations.png" alt="Ablation results for fusion methods, bottleneck dimensions, and control experiments" loading="lazy"/>
+          <p class="has-text-centered"><em>Ablations on token enhancement fusion strategies.</em></p>
         </div>
         <div class="column has-text-centered">
           <!-- TODO: Replace with Fig. 8 / Fig. 9 from paper (static/images/ablation_plots.png) -->
-          <img src="static/images/ablation_plots.png" alt="Effect of temporal merging span and number of sampled frames on Q-Count error" loading="lazy"/>
+          <img src="static/images/temporal_span.png" alt="Effect of temporal merging span and number of sampled frames on Q-Count error" loading="lazy"/>
           <p class="has-text-centered"><em>Effect of temporal merging span (optimal at 4 frames) and sampled frame count n (plateaus at n = 128) on Q-Count.</em></p>
         </div>
       </div>
